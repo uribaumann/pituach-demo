@@ -306,8 +306,10 @@ const fmtDT=d=>new Date(d).toLocaleString('he-IL',{day:'numeric',month:'short',h
 const today=()=>new Date().toISOString().slice(0,10);
 const uid=p=>p+Math.random().toString(36).slice(2,8);
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const SS={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+/* Storage with an in-memory fallback, for frames where the browser blocks localStorage/sessionStorage. */
+const MEM_L={},MEM_S={};
+const LS={get(k){try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in MEM_L?MEM_L[k]:null},set(k,v){MEM_L[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SS={get(k){try{const v=sessionStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in MEM_S?MEM_S[k]:null},set(k,v){MEM_S[k]=v;try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){delete MEM_S[k];try{sessionStorage.removeItem(k)}catch(e){}}};
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
 const I=(()=>{const p={
  home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
@@ -534,7 +536,7 @@ const saveAuth=()=>LS.set(AUTH_KEY,AUTH);
 const IDLE_MIN=30;let lastAct=Date.now();
 function session(){const s=SS.get('pa-session')||LS.get('pa-remember');return s&&s.exp>Date.now()?s:null}
 function startSession(remember){const s={email:AUTH.email,exp:Date.now()+(remember?7*864e5:12*36e5)};SS.set('pa-session',s);if(remember)LS.set('pa-remember',s)}
-function logout(msg){SS.del('pa-session');AS='uri';try{sessionStorage.removeItem('pa-as')}catch(e){}try{localStorage.removeItem('pa-remember')}catch(e){}location.hash='';renderLogin(msg)}
+function logout(msg){SS.del('pa-session');AS='uri';try{sessionStorage.removeItem('pa-as')}catch(e){}delete MEM_L['pa-remember'];try{localStorage.removeItem('pa-remember')}catch(e){}HASH='';try{if(/^(https?|file):$/.test(location.protocol))history.replaceState(null,'',location.pathname+location.search)}catch(e){}renderLogin(msg)}
 ['click','keydown','pointermove'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
 setInterval(()=>{if(session()&&Date.now()-lastAct>IDLE_MIN*6e4)logout('נותקת אחרי 30 דקות ללא פעילות. אפשר להתחבר שוב.')},30000);
 
@@ -578,7 +580,7 @@ const NAV=[
 const BADGE={payments:()=>canApproveRem()?pendRem().length:0,requests:()=>openReq().length+openChg().length+openTk().length,changes:()=>openChg().length,defects:()=>openTk().length,messages:unreadN,construction:()=>pendUpd().length};
 const VIEW_T={};NAV.forEach(g=>g[2].forEach(n=>VIEW_T[n[0]]=n[2]));VIEW_T.reminders='תזכורות תשלום';
 let route='overview',sub='',ui={};
-function parseHash(){let h=location.hash.slice(1);if(h==='changes'||h==='defects'){ui.rk=h==='changes'?'chg':'tk';h='requests'}if(h==='reminders'){ui.ptab='rem';h='payments'}if(h==='messages'){ui.rk='msg';h='requests'}const m=h.match(/^res-([a-z0-9]+)$/);if(m){route='resident';sub=m[1]}else{route=VIEW_T[h]?h:'overview';sub=''}if(!canSee(route)){route=ALL_ROUTES.find(canSee)||'overview';sub=''}}
+function parseHash(){let h=HASH;if(h==='changes'||h==='defects'){ui.rk=h==='changes'?'chg':'tk';h='requests'}if(h==='reminders'){ui.ptab='rem';h='payments'}if(h==='messages'){ui.rk='msg';h='requests'}const m=h.match(/^res-([a-z0-9]+)$/);if(m){route='resident';sub=m[1]}else{route=VIEW_T[h]?h:'overview';sub=''}if(!canSee(route)){route=ALL_ROUTES.find(canSee)||'overview';sub=''}}
 function shell(){
  $('#app').innerHTML=`<div class="shell">
   <nav class="side" id="side" aria-label="ניווט ראשי">
@@ -612,7 +614,10 @@ function searchRun(v){const box=$('#sres'),q=v.trim().toLowerCase();if(!q){box.h
   ...ST.suppliers.filter(s=>(s.name+s.cat).toLowerCase().includes(q)).map(s=>['#suppliers','store',s.name,s.cat])];
  box.innerHTML=hits.length?hits.map(h=>`<a href="${h[0]}">${I(h[1])}<span class="grow"><b>${esc(h[2])}</b><div class="small mut">${esc(h[3])}</div></span></a>`).join(''):'<div class="mut small" style="padding:10px">לא נמצאו תוצאות</div>';
  box.hidden=false;$('#q').setAttribute('aria-expanded','true');$$('#sres a').forEach(a=>a.onclick=()=>{box.hidden=true;$('#q').value=''})}
-function go(h){if(location.hash==='#'+h)render();else location.hash=h}
+/* In-page routing: works even inside a sandboxed frame, where changing location.hash would blank the page. */
+let HASH=(()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return ''}})();
+function go(h,focus=true){h=String(h||'').replace(/^#/,'');HASH=h;try{if(/^(https?|file):$/.test(location.protocol))history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}if(session())render(focus)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const h=a.getAttribute('href');if(h==='#content'){const c=$('#content');c&&c.focus();return}go(h)},true);
 function myAlerts(){if(canApproveRem())return{n:pendRem().length,route:'reminders',t:'תזכורות תשלום לאישורך'};if(isVP())return{n:pendUpd().length+ST.broadcasts.filter(b=>b.status==='vp').length,route:'construction',t:'עדכונים לאישורך'};
  const n=openReq().length+openChg().length+openTk().length+unreadN();return{n:canSee('requests')?n:0,route:canSee('requests')?'overview':ALL_ROUTES.find(canSee),t:'דברים שמחכים לטיפול'}}
 function meClose(){const p=$('#mePop');if(p)p.parentNode.removeChild(p);$('#meBtn')?.setAttribute('aria-expanded','false')}
@@ -639,7 +644,7 @@ function topBar(){const c=CUR(),a=myAlerts();$('#meBox').innerHTML=`<button clas
  $('#meBtn').onclick=e=>{e.stopPropagation();mePop()};
  $('#bellBtn').innerHTML=I('bell')+(a.n?`<span class="dot">${a.n}</span>`:'');$('#bellBtn').setAttribute('aria-label',a.n?`${a.n} ${a.t}`:'אין התראות חדשות');
  document.querySelector('.asnote')?.remove();document.querySelector('.vknote')?.remove();if(VAULT&&!VAULT_OPEN)$('#content').insertAdjacentHTML('afterbegin',`<div class="asnote vknote" role="status">${I('lock')}<span class="grow">השמות והמיילים של הצוות מוסתרים בגרסה הזו. להצגתם צריך את קוד הצוות.</span><button class="btn sm pri" data-act="vault">הזנת קוד</button></div>`);if(AS!=='uri')$('#content').insertAdjacentHTML('afterbegin',`<div class="asnote" role="status">${I('eye')}<span class="grow">תצוגה לדוגמה: כך תיראה המערכת אצל <b>${esc(c.name)}</b>, ${esc(c.title)}, כשהמשתמש ייפתח.</span><button class="btn sm" data-act="asBack">חזרה לתצוגה שלי</button></div>`)}
-function switchAs(id){AS=id;try{sessionStorage.setItem('pa-as',id)}catch(e){}ui={};if(!canSee(route))location.hash=ALL_ROUTES.find(canSee);render(true);if(id!=='uri')toast('צפייה בתור '+P(id).name);setTimeout(popAlerts,350)}
+function switchAs(id){AS=id;try{sessionStorage.setItem('pa-as',id)}catch(e){}ui={};if(!canSee(route))HASH=ALL_ROUTES.find(canSee);render(true);if(id!=='uri')toast('צפייה בתור '+P(id).name);setTimeout(popAlerts,350)}
 function popAlerts(){if(!canApproveRem())return;const list=pendRem();if(!list.length||$('#dlg').open)return;
  dialog(`<div class="dlg"><div class="dh"><div><div class="small mut">${esc(CUR().name)}, יש משהו שמחכה לך</div><h2>${list.length} תזכורות תשלום ממתינות לאישורך</h2></div><button class="ib" data-close aria-label="סגירה">${I('x')}</button></div>
   <div class="db"><p class="mut">תזכורת לדייר יוצאת רק אחרי שאת מאשרת. אחרי האישור היא נשלחת לבד, ${ST.remLead} ימים לפני מועד התשלום.</p><div class="list">${list.slice(0,6).map(x=>{const r=resOf(x.res),p=r&&payRows(r).find(y=>y.id===x.pay);return p?`<div class="li"><span class="ic">${I('card')}</span><div class="grow"><b style="font-weight:500">${esc(r.name)}</b> · ${esc(p.name)}<div class="small mut num">${nis(p.total)} · מועד ${fmtD(p.due)}${x.by!=='מערכת'?' · ביקש/ה: '+esc(x.by):''}</div></div></div>`:''}).join('')}</div>${list.length>6?`<p class="small mut">ועוד ${list.length-6}</p>`:''}</div>
@@ -1025,7 +1030,7 @@ const ACT={
  reinvite:b=>{const r=resOf(b.dataset.res);r.invite=r.invite||{};if(r.invite.st!=='joined')r.invite.st='invited';r.invite.at=today();log(`הזמנה לאפליקציה נשלחה${b.textContent.includes('שוב')?' שוב':''} · ${r.name}`);save();render();shareDlg({res:r.id,title:'הזמנה לאפליקציית הדיירים',text:hiTxt(r.id)+`מזמינים אותך לאפליקציית הדיירים של פיתוח על הים. כל מה שקשור לדירה שלך, במקום אחד:\n${APP_URL}`+signTxt()})},
  asBack:()=>switchAs('uri'),
  vault:()=>vaultDlg(),
- vaultLock:()=>{try{localStorage.removeItem('pa-vk')}catch(e){}if(ST.mail&&(ST.mail.box===CFG.box||ST.mail.me===CFG.me)){delete ST.mail;save()}location.reload()},
+ vaultLock:()=>{delete MEM_L['pa-vk'];try{localStorage.removeItem('pa-vk')}catch(e){}if(ST.mail&&(ST.mail.box===CFG.box||ST.mail.me===CFG.me)){delete ST.mail;save()}location.reload()},
  asUser:b=>switchAs(b.dataset.u),
  remOk:b=>approveRem([b.dataset.r]),
  remBulk:()=>{const ids=$$('[data-remsel]:checked').map(c=>c.dataset.remsel);if(!ids.length){toast('לא סומנו תזכורות');return}approveRem(ids)},
@@ -1085,7 +1090,7 @@ function toggleHero(id,on){on=on??!ST.hero.includes(id);if(on){if(ST.hero.length
 /* ================= events ================= */
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-act]');if(a&&!a.disabled){e.preventDefault();ACT[a.dataset.act]&&ACT[a.dataset.act](a);return}
- const tr=e.target.closest('tr[data-href]');if(tr&&!e.target.closest('a,button,input,select')){location.hash=tr.dataset.href;return}
+ const tr=e.target.closest('tr[data-href]');if(tr&&!e.target.closest('a,button,input,select')){go(tr.dataset.href);return}
  const rt=e.target.closest('[data-rtab]');if(rt){ui.rtab=rt.dataset.rtab;render();$(`[data-rtab="${ui.rtab}"]`).focus();return}
  const rk=e.target.closest('[data-rk]');if(rk){ui.rk=rk.dataset.rk;render();$(`[data-rk="${ui.rk}"]`).focus();return}
  const rs=e.target.closest('[data-rs]');if(rs){ui.rs=rs.dataset.rs;render();$(`[data-rs="${ui.rs}"]`).focus();return}
@@ -1097,7 +1102,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{const t=e.target;
  if(t.matches('[role=tab]')&&/Arrow(Left|Right)/.test(e.key)){const tabs=$$('[role=tab]',t.closest('[role=tablist]'));const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowLeft'?1:-1)+tabs.length)%tabs.length];n.focus();n.click();e.preventDefault()}
- if(t.matches('tr[data-href]')&&e.key==='Enter')location.hash=t.dataset.href;
+ if(t.matches('tr[data-href]')&&e.key==='Enter')go(t.dataset.href);
  if(e.key==='Escape'&&$('#side')?.classList.contains('open'))toggleSide(false);
  if(e.key==='Escape'&&!$('#a11yPop').hidden){$('#a11yPop').hidden=true;$('#a11yBtn').setAttribute('aria-expanded','false');$('#a11yBtn').focus()}
 });
@@ -1154,7 +1159,7 @@ document.head.insertAdjacentHTML('beforeend','<style>body.links a{text-decoratio
 
 /* ================= boot ================= */
 async function boot(){await vaultAuto();await FS.ready;await warmImages();ensureReminders();shell();render(true);setTimeout(popAlerts,600)}
-addEventListener('hashchange',()=>{if(session())render(true)});
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h===HASH)return;HASH=h;if(session())render(true)});
 (function init(){const th=LS.get('pa-theme');if(th)document.documentElement.dataset.theme=th;applyA11y();if(ST.skipLogin&&!session())startSession(false);if(session())boot();else renderLogin()})();
 </script>
 </body>
