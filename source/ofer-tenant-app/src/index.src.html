@@ -711,7 +711,9 @@ const DEFAULT={
 let S;
 try{S=Object.assign(structuredClone(DEFAULT),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEFAULT)}
 /* ---------- language ---------- */
-const LANG=S.lang==='en'?'en':'he', LOC=LANG==='en'?'en-US':'he-IL';
+/* The language also lives in window.name, which survives a reload even where the browser blocks storage (sandboxed frames). */
+const WN_LANG=(()=>{try{const m=(window.name||'').match(/pituach-lang:(he|en)/);return m?m[1]:null}catch(e){return null}})();
+const LANG=(WN_LANG||S.lang)==='en'?'en':'he', LOC=LANG==='en'?'en-US':'he-IL';
 document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';
 const EN=/*__EN__*/{};
 const EX=EN.x||{}, FR=Object.assign({},...Object.entries(EX).filter(e=>e[0].length>=8).map(e=>({[e[0]]:e[1]})),EN.f||{});
@@ -1471,7 +1473,7 @@ function renderAll(){syncProj();sideInfo();renderDev();renderHome();renderApt();
 /* ---------- global clicks ---------- */
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){closeSheet();return}
-  const lg=e.target.closest('[data-lang]');if(lg){if(lg.dataset.lang!==LANG){S.lang=lg.dataset.lang;save();try{sessionStorage.setItem('nosplash','1')}catch(e){}location.reload()}return}
+  const lg=e.target.closest('[data-lang]');if(lg){if(lg.dataset.lang!==LANG){S.lang=lg.dataset.lang;save();try{sessionStorage.setItem('nosplash','1')}catch(e){}try{window.name='pituach-lang:'+S.lang+';nosplash'}catch(e){}location.reload()}return}
   const g=e.target.closest('[data-g]');if(g){lbOpen(g.dataset.g);return}
   const dv=e.target.closest('[data-dv]');if(dv){devAct(dv.dataset.dv);return}
   const sc=e.target.closest('button[data-scope],#scopeBtn');if(sc){S.scope=sc.dataset.scope||(S.scope==='pilot'?'full':'pilot');if(S.scope==='pilot')S.stage='build';save();closeSheet();applyScope();setStage(S.stage);go('home');toast(S.scope==='pilot'?'תצוגת הפיילוט: שלב הבנייה בלבד':'החזון המלא: כל שלושת השלבים');return}
@@ -1591,6 +1593,7 @@ function sideInfo(){const me=$('#sideMe'),h=$('#sideHelp');if(!me)return;const r
 /* ---------- boot ---------- */
 $$('[data-a]').forEach(i=>i.src=A[i.dataset.a]);
 let noSplash=false;try{noSplash=sessionStorage.getItem('nosplash')==='1';sessionStorage.removeItem('nosplash')}catch(e){}
+try{if(/;nosplash/.test(window.name||'')){noSplash=true;window.name=window.name.replace(';nosplash','')}}catch(e){}
 if(noSplash)$('#splash').style.display='none';
 setTimeout(()=>$('#splash').classList.add('off'),2000);applyDemo();$('#splash').onclick=()=>$('#splash').classList.add('off');
 {const lb=$('#langBtn');if(LANG==='en'){lb.dataset.lang='he';lb.textContent='עב';lb.setAttribute('aria-label','מעבר לעברית');lb.setAttribute('lang','he')}}
