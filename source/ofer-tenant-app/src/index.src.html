@@ -192,6 +192,11 @@ button.link{color:var(--gold-d);text-decoration:underline;font-size:14px}
 .steps i.on{background:var(--ink)}
 .stars button{font-size:24px;color:#cfd4dd}
 .stars button.on{color:var(--gold-d)}
+.sq{padding:12px 0;border-bottom:1px solid var(--line)}.sq .stars{margin-top:4px}.sq.miss{border-radius:12px;padding-inline:8px}
+.nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:8px;direction:ltr}
+.nps button{height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px}
+#sheet .nps button.on{background:var(--gold-d);color:#fff;border-color:var(--gold-d)}
+.nps-l{direction:ltr;display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
 .empty{text-align:center;color:var(--mut);padding:26px 0}
 .plan{background:#fff;border-radius:var(--r);overflow:auto;border:1px solid var(--line)}.plan img{display:block;width:100%}.plan.zoom img{width:220%}
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:4px}.gal.full img{border-radius:0}.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);display:block}.gal img.wide{grid-column:1/-1;aspect-ratio:16/10}
@@ -705,7 +710,7 @@ const DEFAULT={
     {who:'ועד הבית',text:'אסיפת דיירים ראשונה ביום ראשון ב-19:30 בלובי. נבחר נציגות ונדבר על חברת הניהול.',time:'לפני יומיים'},
     {who:'דנה, דירה 17',text:'מישהו מכיר הובלות טובות? מתכננים להיכנס בסוף החודש.',time:'לפני 3 ימים'},
   ],
-  chat:[],
+  chat:[],survey:null,
   requests:[],parcel:true,news:[],role:'res',rid:'noa',store:{},a11y:{z:0},lang:'he',scope:'pilot',devRole:'admin',pending:[],thread:[],msgs:[],proj:{stage:0},devTab:'over',
 };
 let S;
@@ -763,7 +768,7 @@ const RES=[
   {id:'daniel',name:'דניאל',apt:'THE NORTH EAST MINI PENTHOUSE',sub:'MINI PENTHOUSE',floor:10,sqm:156,out:'מרפסת 42 מ״ר',beds:'3 + ממ״ד',dir:'צפון־מזרח',plan:'plan_mini',co:'רוני',price:12800000,hero:{build:'tower_sunset',handover:'sea_sunset',after:'dining'},gal:['sofa','kitchen','dining','shelf','feet','terrace'],unit:41},
   {id:'tamar',name:'תמר',apt:'THE SOUTH EAST GARDEN APT',sub:'GARDEN',floor:0,sqm:116,out:'גינה 48 מ״ר',beds:'2 + ממ״ד',dir:'דרום־מזרח, לגינה',plan:'plan_garden',price:8200000,hero:{build:'garden',handover:'green',after:'pool'},gal:['green','pool','throw','kitchen','shelf','feet'],unit:2},
 ];
-const PER=['thread','msgs','stage','tab','readNotifs','paid','changes','appt','protocol','protocolSigned','tickets','requests','parcel','chat'];
+const PER=['thread','msgs','stage','tab','readNotifs','paid','changes','appt','protocol','protocolSigned','tickets','requests','parcel','chat','survey'];
 const cur=()=>RES.find(r=>r.id===S.rid)||RES[0];
 const floorTxt=r=>r.floor?'קומה '+r.floor:'קומת הגן';
 function freshState(id){const d=structuredClone(DEFAULT),o={};PER.forEach(k=>o[k]=d[k]);
@@ -867,6 +872,7 @@ function renderHome(){
     <div class="hero-full hs">${heroSlides(r,st)}<div class="in"><div class="welc">Welcome to</div><div class="latin">SEA HOUSE</div><div class="aptline">${r.apt}</div><h1 class="greet">${greeting()}, ${r.name}</h1><p>${msg}</p>${stat}</div></div>
     <div class="next"><div class="grow"><div class="kicker">${next[0]}</div><div style="margin-top:6px;font-size:16px">${next[1]}</div></div>${next[2]?`<button class="btn gold" ${next[3]}>${next[2]}</button>`:''}</div>
     ${personCard()}
+    ${surveyCard()}
     <div class="quick">${quick.map(q=>`<button ${q[0]}><span class="ci">${ICON[q[1]]}</span>${q[2]}</button>`).join('')}</div>
     <button class="homecard" data-goto="apt:plan"><img src="${A[r.plan]}" alt=""><span class="grow" style="flex:1"><span class="kicker">הדירה שלי</span><span class="lat">${r.apt}</span><span class="small mut">${floorTxt(r)} · ${r.sqm} מ״ר</span></span><span class="chev" style="color:#9aa0ab">${ICON.chev}</span></button>
     <h3 class="sub">הודעות</h3>
@@ -1058,7 +1064,7 @@ function renderDev(){
     <h3 class="sub">פעולות מהירות</h3>
     <div class="svc"><button data-dvtab="proj">${ICON.cam}<span><b>פרסום עדכון</b><br><span class="small mut">טקסט ותמונה מהאתר</span></span></button><button data-dv="broadcast">${ICON.bell}<span><b>הודעה לכל הדיירים</b><br><span class="small mut">נשלחת כהודעה אישית</span></span></button><button data-dvtab="money">${ICON.card}<span><b>תזכורות תשלום</b><br><span class="small mut">${RES.filter(r=>nextPayment(r.id)).length} תשלומים קרובים</span></span></button><button data-open="gallery">${ICON.book}<span><b>הדמיות הפרויקט</b><br><span class="small mut">${GALLERY.length} תמונות</span></span></button></div>
     <h3 class="sub">מצב הדיירים</h3>
-    <div class="group">${[['הצעות מחיר שמחכות לחתימה',quotes],['פגישות מסירה שנקבעו',RES.filter(r=>D(r.id).appt).length],['פרוטוקולים חתומים',RES.filter(r=>D(r.id).protocolSigned).length],['עדכונים שפורסמו',S.news.length],['ממתינים לאישור סמנכ״ל',S.pending.length]].map(x=>`<div class="list-item"><div class="grow">${x[0]}</div><b>${x[1]}</b></div>`).join('')}</div>`;
+    <div class="group">${[['הצעות מחיר שמחכות לחתימה',quotes],['פגישות מסירה שנקבעו',RES.filter(r=>D(r.id).appt).length],['פרוטוקולים חתומים',RES.filter(r=>D(r.id).protocolSigned).length],['עדכונים שפורסמו',S.news.length],['ממתינים לאישור סמנכ״ל',S.pending.length],['סקרי שביעות רצון שהתקבלו',RES.filter(r=>D(r.id).survey).length]].map(x=>`<div class="list-item"><div class="grow">${x[0]}</div><b>${x[1]}</b></div>`).join('')}</div>`;
   }
   if(tab==='inbox'){
     const F=[['all','הכול'],['msg','הודעות'],['change','שינויים'],['req','בקשות'],['ticket','קריאות']], list=tasks.filter(t=>inboxF==='all'||t.type===inboxF);
@@ -1148,10 +1154,18 @@ function devAct(a){
 function applyScope(){const pl=S.scope==='pilot';$('#phone').dataset.scope=S.scope;$('#scopeBtn').textContent=pl?'החזון המלא':'תצוגת פיילוט';$('#moreLbl').textContent=pl?'בהמשך':'תיק הדירה';if(pl&&(pane==='handover'||pane==='guide'))pane='progress'}
 function applyRole(){$('#phone').dataset.role=S.role;$('#roleBtn').textContent=S.role==='dev'?'חזרה לתצוגת הדייר':'תצוגת יזם';$('#main').scrollTop=0}
 
+/* ---------- satisfaction survey ---------- */
+const SURVEY_Q=['העדכונים על התקדמות הבנייה','הזמינות והאדיבות של הצוות','מהירות המענה לפניות','הבהירות של המידע על תשלומים ומסמכים','החוויה הכללית מול עופר'];
+function surveyCard(){
+  if(S.survey)return `<div class="next" style="margin-top:14px"><div class="grow"><div class="kicker">סקר שביעות רצון</div><div style="margin-top:6px;font-size:15px">תודה שמילאתם את הסקר</div></div></div>`;
+  return `<div class="next" style="margin-top:14px"><div class="grow"><div class="kicker">סקר שביעות רצון</div><div style="margin-top:6px;font-size:15px">שתי דקות שיעזרו לנו לשפר את השירות</div></div><button class="btn gold" data-open="survey">למילוי</button></div>`;
+}
+
 /* ---------- sheets ---------- */
 function openSheet(html,after){
   $('#sheet').innerHTML='<div class="grab"></div><button class="sheet-x" aria-label="סגירה" data-close="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+html;
   $('#sheetWrap').classList.add('on');
+  $('#sheet').onclick=null;
   after&&after($('#sheet'));
   const f=$('#sheet').querySelector('input:not([type=file]),textarea,button:not(.sheet-x)');f&&setTimeout(()=>f.focus(),50);
 }
@@ -1198,6 +1212,29 @@ function reqSheet(kind){
   });
 }
 const SHEETS={
+  survey(){
+    const a=SURVEY_Q.map(()=>0);let nps=-1;
+    openSheet(`<h3>סקר שביעות רצון</h3><p class="small mut">דרגו מאחד עד חמש כוכבים</p>
+      ${SURVEY_Q.map((q,i)=>`<div class="sq" id="sq${i}" tabindex="-1"><div>${q}</div><div class="stars">${[1,2,3,4,5].map(n=>`<button data-sq="${i}" data-sn="${n}" aria-label="${n} מתוך 5">★</button>`).join('')}</div></div>`).join('')}
+      <div class="sq" id="sqn" tabindex="-1"><div>עד כמה סביר שתמליצו על עופר לחברים ולמשפחה</div><div class="nps">${[...Array(11).keys()].map(n=>`<button data-np="${n}">${n}</button>`).join('')}</div><div class="nps-l"><span>בכלל לא</span><span>בהחלט כן</span></div></div>
+      <div style="margin-top:14px">מה הכי חשוב לכם שנשפר</div><textarea class="input" id="svNote" placeholder="לא חובה" aria-label="מה הכי חשוב לכם שנשפר" style="margin-top:6px"></textarea>
+      <button class="btn gold block" id="svSend" style="margin-top:14px">שליחה</button>`,sh=>{
+      sh.onclick=e=>{
+        const b=e.target.closest('[data-sq],[data-np]');if(b){
+          if(b.dataset.sq){const i=+b.dataset.sq;a[i]=+b.dataset.sn;sh.querySelectorAll(`[data-sq="${i}"]`).forEach(x=>x.classList.toggle('on',+x.dataset.sn<=a[i]));sh.querySelector('#sq'+i).classList.remove('miss')}
+          else{nps=+b.dataset.np;sh.querySelectorAll('[data-np]').forEach(x=>x.classList.toggle('on',+x.dataset.np===nps));sh.querySelector('#sqn').classList.remove('miss')}
+          return}
+        if(e.target.id==='svSend'){
+          const i=a.indexOf(0);
+          if(i>-1)return need(sh.querySelector('#sq'+i),LANG==='en'?'Please answer all the questions':'נשאר לענות על כל השאלות');
+          if(nps<0)return need(sh.querySelector('#sqn'),LANG==='en'?'Please choose a score from 0 to 10':'נשאר לבחור ציון מאפס עד עשר');
+          S.survey={a:[...a],nps,note:sh.querySelector('#svNote').value.trim(),date:new Date().toISOString().slice(0,10)};save();closeSheet();renderHome();
+          const low=Math.min(...a)<=2||nps<=6;
+          toast(low?(LANG==='en'?'Thank you. A team member will call you soon':'תודה. נציג מהצוות יחזור אליכם בקרוב'):(LANG==='en'?'Thank you. Your answers were sent to the resident relations team':'תודה. התשובות נשלחו לצוות קשרי הדיירים'));
+        }
+      };
+    });
+  },
   privacy(){legalSheet('privacy')},terms(){legalSheet('terms')},access(){legalSheet('access')},
   gallery(){const list=GALLERY.filter(g=>galF==='all'||g[2]===galF);
     openSheet(`<h3>הדמיות הפרויקט</h3><div class="opt-row" style="margin-bottom:14px"><button class="opt ${galF==='all'?'on':''}" data-gf="all">הכול</button>${GCAT.map(c=>`<button class="opt ${galF===c[0]?'on':''}" data-gf="${c[0]}">${c[1]}</button>`).join('')}</div><div class="gridg">${list.map(g=>galImg(g[0])).join('')}</div><p class="small mut" style="margin-top:14px;text-align:center">הדמיות להמחשה בלבד</p>`,sh=>{$$('[data-gf]',sh).forEach(b=>b.onclick=()=>{galF=b.dataset.gf;const y=sh.scrollTop;SHEETS.gallery()})})},
