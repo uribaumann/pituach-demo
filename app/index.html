@@ -1784,9 +1784,10 @@ function greeting(){const h=new Date().getHours();return h<5?'לילה טוב':h
 function rowlink(target,icon,title,sub){const a=target.startsWith('open:')?`data-open="${target.slice(5)}"`:`data-goto="${target}"`;
   return `<button class="rowlink" ${a}>${ICON[icon]}<span class="grow"><b>${title}</b><span class="small mut">${sub}</span></span><span class="chev">${ICON.chev}</span></button>`}
 function personCard(){return `<div class="card"><div class="person"><div class="av">${HOST.name[0]}</div><div><b>${HOST.name}</b><div class="small mut">${HOST.role}</div></div><div class="acts"><button aria-label="הודעה ל${HOST.name}" data-open="chat">${ICON.chat}</button><button aria-label="שיחה עם ${HOST.name}" data-toast="בגרסה המלאה: חיוג ישיר ל${HOST.name}">${ICON.phone}</button></div></div></div>`}
-const HERO_MORE=['sea_sunset','tower_sunset','aerial','lobby_desk','pool_in','terrace'];
+const HERO_MORE=['th_roof','sea_sunset','th_dining','lobby_desk','tower_sunset'];
+const HERO_POS={th_roof:'28%',th_dining:'42%'};
 function heroSlides(r,st){const ks=[r.hero[st],...HERO_MORE.filter(k=>k!==r.hero[st])].slice(0,5);const cap=k=>(GALLERY.find(g=>g[0]===k)||[0,''])[1];
-  return `<div class="hs-track" aria-label="תמונות הפרויקט, החליקו לתמונה הבאה" tabindex="0">${ks.map((k,i)=>`<div class="hs-s" role="img" aria-label="${cap(k)}" data-cap="${i?cap(k):''}" style="background-image:url(${A[k]})"></div>`).join('')}</div>
+  return `<div class="hs-track" aria-label="תמונות הפרויקט, החליקו לתמונה הבאה" tabindex="0">${ks.map((k,i)=>`<div class="hs-s" role="img" aria-label="${cap(k)}" data-cap="${i?cap(k):''}" style="background-image:url(${A[k]})${HERO_POS[k]?`;background-position:${HERO_POS[k]} center`:''}"></div>`).join('')}</div>
   <div class="hs-lines" role="tablist">${ks.map((k,i)=>`<button role="tab" data-hs="${i}" class="${i?'':'on'}" aria-label="תמונה ${i+1} מתוך ${ks.length}" aria-selected="${!i}"><i></i></button>`).join('')}</div><div class="hs-cap"></div>`}
 function hsSync(t){const w=t.clientWidth||1,i=Math.round(Math.abs(t.scrollLeft)/w),h=t.parentNode;
   h.querySelectorAll('.hs-lines button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
