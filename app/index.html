@@ -6,20 +6,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pituach by the Sea · אפליקציית הדיירים</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..700&family=Heebo:wght@300..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..700&family=Heebo:wght@300..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300..700&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#2E2D2A;--navy2:#47453F;--sand:#FAF9F6;--sand2:#E8EDF6;--paper:#FFFFFF;
   --gold:#C9D6EA;--gold-d:#3F5A85;--ink:#2E2D2A;--mut:#666A73;--line:#E1E4EA;
   --ok:#3F6B58;--warn:#2F4670;--info:#3F5A85;--bg:#DFE6F1;
-  --fs:15px;--serif:'Frank Ruhl Libre',Georgia,serif;--lat:'Cormorant Garamond','Frank Ruhl Libre',Georgia,serif;
+  --fs:15px;--serif:'Cormorant Garamond','Frank Ruhl Libre',Georgia,serif;--lat:'Cormorant Garamond','Frank Ruhl Libre',Georgia,serif;
   --r:3px;
 }
 :root[data-contrast="high"]{--mut:#33363D;--line:#9AA1AE;--gold-d:#243A5E}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);font-family:'Heebo',Arial,sans-serif;font-weight:300;color:var(--ink);font-size:var(--fs);line-height:1.55;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);font-family:'Jost','Heebo',Arial,sans-serif;font-weight:300;color:var(--ink);font-size:var(--fs);line-height:1.55;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
+*{font-variant-numeric:lining-nums}
 button{cursor:pointer;border:0;background:none}
 b{font-weight:500}
 svg{stroke-width:1.35}
@@ -158,11 +159,11 @@ canvas.sign{width:100%;height:150px;background:var(--paper);border:1px dashed #2
 .bldg{position:relative;margin:16px 0 0;border-radius:18px;overflow:hidden;aspect-ratio:16/10;max-width:100%}
 .bldg img{width:100%;height:100%;object-fit:cover;display:block}
 .bldg figcaption{position:absolute;inset:auto 0 0 0;padding:28px 18px 14px;background:linear-gradient(#0000,#1f1e1bb3);color:#fff;text-align:right}
-.bldg figcaption .latin{color:#ffffffcc;text-align:right;display:block}.bldg figcaption b{font-family:'Heebo',Arial,sans-serif;font-weight:300;font-size:22px;letter-spacing:4px}
+.bldg figcaption .latin{color:#ffffffcc;text-align:right;display:block}.bldg figcaption b{font-family:'Jost','Heebo',Arial,sans-serif;font-weight:300;font-size:22px;letter-spacing:4px}
 @media (max-width:899px){.phone nav.tabs:not(.devnav){position:fixed;left:0;right:0;bottom:0;z-index:18;background:#fff!important;backdrop-filter:none}}
-/* hero text in the same face as the stage label and SEA HOUSE */
-.greet,.stagebig{font-family:'Heebo',Arial,sans-serif!important;font-weight:300!important;letter-spacing:0}
-.hero-full .welc,.welc{font-family:'Heebo',Arial,sans-serif!important;font-style:normal!important;font-weight:300!important;font-size:14px!important;letter-spacing:1.5px!important}
+/* Typefaces of the residents' greeting card: Cormorant Garamond for headings, Jost for text. Neither has Hebrew letters, so Hebrew falls to Frank Ruhl Libre and Heebo. */
+.greet,.stagebig{font-family:var(--serif)!important;font-weight:300!important;letter-spacing:0;font-synthesis:none}[dir=ltr] .greet{font-style:italic;font-weight:400!important;font-size:46px}[dir=ltr] .stagebig{font-weight:400!important}
+.hero-full .welc,.welc{font-family:var(--lat)!important;font-style:italic!important;font-weight:400!important;font-size:22px!important;letter-spacing:.3px!important;line-height:1.3}
 .side-me,.side-help{display:none}
 button.switch{align-self:center;flex:none;height:26px}
 .ltag{display:inline-block;font-size:11px;line-height:1.4;padding:2px 8px;border:1px dashed #A0702A;color:#8A5A12;background:#FBF0DC;border-radius:10px;margin:4px 0;font-weight:400;letter-spacing:0}
@@ -218,7 +219,7 @@ details summary::-webkit-details-marker{display:none}
 /* ---- Aman-like restraint ---- */
 main{padding:0 26px 96px}
 h2.title{text-align:center;font-size:30px;margin:40px 0 28px;letter-spacing:.5px}
-h2.title:before{content:attr(data-k);display:block;font-family:'Heebo',sans-serif;font-size:10px;letter-spacing:3.2px;color:var(--mut);margin-bottom:12px;direction:ltr}
+h2.title:before{content:attr(data-k);display:block;font-family:'Jost','Heebo',sans-serif;font-size:10px;letter-spacing:3.2px;color:var(--mut);margin-bottom:12px;direction:ltr}
 h3.sub{justify-content:center;margin:46px 0 8px;letter-spacing:2.4px;font-size:11px}
 h3.sub:after{display:none}
 .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:24px 0;margin:0}
@@ -325,7 +326,7 @@ button:active{transform:scale(.97)}
 .rows{background:var(--paper);border-radius:20px;box-shadow:var(--sh);padding:2px 18px;margin-top:14px}
 .rowlink{padding:17px 0}.rowlink:last-child{border-bottom:0}
 .rowlink>svg:first-child{display:block;color:var(--gold-d)}
-.rowlink b{font-family:'Heebo',sans-serif;font-weight:500;font-size:15.5px}
+.rowlink b{font-family:'Jost','Heebo',sans-serif;font-weight:500;font-size:15.5px}
 .strip{margin:0 -20px;padding:0 20px 4px;gap:12px}.strip img{border-radius:18px;cursor:zoom-in}
 .strip figcaption{text-align:right;font-size:13px}
 .full{margin:0}.full img{border-radius:18px}
@@ -345,7 +346,7 @@ button:active{transform:scale(.97)}
 .svc{grid-template-columns:1fr 1fr;gap:10px}
 .svc button{background:var(--paper);border:0;border-radius:18px;box-shadow:var(--sh);padding:18px 16px;flex-direction:column;align-items:flex-start;min-height:112px}
 .svc button:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
-.svc button svg{display:block;color:var(--gold-d)}.svc button b{font-family:'Heebo',sans-serif;font-weight:500;font-size:15px}
+.svc button svg{display:block;color:var(--gold-d)}.svc button b{font-family:'Jost','Heebo',sans-serif;font-weight:500;font-size:15px}
 .person .av{background:var(--sand2);border:0}
 .upd,.upd.ph img{border-radius:16px}
 nav.tabs{background:#fffffffa;padding:0 10px max(10px,env(safe-area-inset-bottom))}
@@ -713,7 +714,7 @@ const DEFAULT={
     {who:'דנה, דירה 17',text:'מישהו מכיר הובלות טובות? מתכננים להיכנס בסוף החודש.',time:'לפני 3 ימים'},
   ],
   chat:[],survey:null,
-  requests:[],parcel:true,news:[],role:'res',rid:'noa',store:{},a11y:{z:0},lang:'he',scope:'pilot',devRole:'admin',pending:[],thread:[],msgs:[],proj:{stage:2,next:true,v:2},devTab:'over',
+  requests:[],parcel:true,news:[],role:'res',rid:'noa',store:{},a11y:{z:0},lang:'he',scope:'pilot',devRole:'admin',pending:[],thread:[],msgs:[],proj:{stage:2,next:false,v:3},devTab:'over',
 };
 let S;
 try{S=Object.assign(structuredClone(DEFAULT),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEFAULT)}
@@ -1697,7 +1698,7 @@ const PAYMENTS=[
 ];
 let NOW_STAGE='';const DELIVERY='2029';
 /* next: the stage before it is finished and this one has not been reported as started yet. */
-function syncProj(){if(S.proj.v!==2)S.proj=structuredClone(DEFAULT.proj);NOW_STAGE=MILESTONES[S.proj.stage].t}
+function syncProj(){if(S.proj.v!==3)S.proj=structuredClone(DEFAULT.proj);NOW_STAGE=MILESTONES[S.proj.stage].t}
 const msBar=()=>`<div class="ms">${MILESTONES.map((m,i)=>`<i class="${i<S.proj.stage?'done':i===S.proj.stage?'now':''}"></i>`).join('')}</div>`;
 const stageOf=()=>`שלב ${S.proj.stage+1} מתוך ${MILESTONES.length}`;
 const MILESTONES=[

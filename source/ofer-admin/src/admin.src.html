@@ -391,7 +391,7 @@ function seed(){
   v:4,residents:structuredClone(RES0),docs,
   index:{base:104.6,cur:108.3,month:'אוקטובר 2026'},
   schedule:[{id:'p1',name:'מקדמה בחתימה',pct:10,due:'2026-02-15',fixed:true},{id:'p2',name:'תשלום שני',pct:15,due:'2026-09-01',fixed:true},{id:'p3',name:'סיום חפירה ודיפון',pct:15,due:'2027-03-01'},{id:'p4',name:'סיום שלד',pct:20,due:'2027-12-01'},{id:'p5',name:'גמרים ומערכות',pct:20,due:'2028-10-01'},{id:'p6',name:'יתרה במסירה',pct:20,due:'2029-06-01'}],
-  milestones:[{t:'חפירה ודיפון',d:'2026'},{t:'היתר בנייה',d:'2026',done:'התקבל'},{t:'יסודות ומרתפים',d:'2027'},{t:'שלד הבניין',d:'2027'},{t:'מעטפת וחזיתות',d:'2028'},{t:'גמרים, מטבחים ומערכות',d:'2028'},{t:'פיתוח, לובי ומסירה',d:'2029'}],stage:2,stageNext:true,msV:2,delivery:'2029',
+  milestones:[{t:'חפירה ודיפון',d:'2026'},{t:'היתר בנייה',d:'2026',done:'התקבל'},{t:'יסודות ומרתפים',d:'2027'},{t:'שלד הבניין',d:'2027'},{t:'מעטפת וחזיתות',d:'2028'},{t:'גמרים, מטבחים ומערכות',d:'2028'},{t:'פיתוח, לובי ומסירה',d:'2029'}],stage:2,stageNext:false,msV:3,delivery:'2029',
   photos:[{id:'ph1',cap:'עבודות החפירה והדיפון, מבט מלמעלה',date:'2026-08-20',src:'a:site'}],
   updates:[{id:'u2',title:'התקבל היתר בנייה, והחפירה והדיפון הושלמו',text:'לפרויקט התקבל היתר בנייה, ועבודות החפירה והדיפון הושלמו. נמשיך לעדכן, צעד אחר צעד.',img:'',date:'2026-12-16',status:'pub'},{id:'u1',title:'השלמת קירות הדיפון בצד המערבי',text:'צוותי הקבלן השלימו את קירות הדיפון בצד המערבי של המגרש. השלב הבא: המשך החפירה בצד הצפוני.',img:'a:site',date:'2026-10-27',status:'pub'}],
   requests:[
@@ -495,7 +495,7 @@ function invState(r){const v=r.invite||{st:'none'};if(v.st==='joined'){const n=d
 const CFG=/*__CFG__*/{};
 const KEY='pituach-admin-v1';
 let ST=LS.get(KEY);if(!ST||ST.v!==4)ST=seed();ST.reminders=ST.reminders||[];ST.remLead=ST.remLead||14;ST.phase2=!!ST.phase2;ST.docs.forEach(d=>{if(CAT_OLD[d.cat])d.cat=CAT_OLD[d.cat]});ST.mail=ST.mail||{box:CFG.box||'',me:CFG.me||''};if(ST.skipLogin===undefined)ST.skipLogin=true;
-if(ST.msV!==2){const s0=seed();ST.msV=2;ST.milestones=s0.milestones;ST.stage=s0.stage;ST.stageNext=true;for(const [k,id] of [['updates','u2'],['broadcasts','b3']])if(!ST[k].some(x=>x.id===id))ST[k].push(s0[k].find(x=>x.id===id));LS.set(KEY,ST)}
+if(ST.msV!==3){const s0=seed();ST.msV=3;ST.milestones=s0.milestones;ST.stage=s0.stage;ST.stageNext=false;for(const [k,id] of [['updates','u2'],['broadcasts','b3']])if(!ST[k].some(x=>x.id===id))ST[k].push(s0[k].find(x=>x.id===id));LS.set(KEY,ST)}
 if(ST.galV!==4){ST.galV=4;if(ST.hero.join()==='tower_hero,sea_sunset,tower_sunset,aerial,lobby_desk')ST.hero=HERO0.slice();const gone=g=>g.src.startsWith('a:')&&!A0[g.src.slice(2)];const bad=ST.gallery.filter(gone).map(g=>g.id);ST.gallery=ST.gallery.filter(g=>!gone(g)&&!(g.src.startsWith('a:')&&SAME.includes(g.id)&&!ST.hero.includes(g.id)));ST.hero=ST.hero.filter(h=>!bad.includes(h));GAL0.filter(x=>x[2]==='tree'&&!ST.gallery.some(g=>g.id===x[0])).forEach(([k,c,g])=>ST.gallery.push({id:k,src:'a:'+k,cap:c,cat:g}));LS.set(KEY,ST)}
 if(ST.host.role==='מנהל קשרי הדיירים שלך')ST.host.role='אחראי קשרי דיירים';ST.residents.forEach(r=>{if(!r.invite)r.invite=structuredClone(INV0[r.id]||{st:'none'})});
 const save=()=>LS.set(KEY,ST);
