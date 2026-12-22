@@ -469,10 +469,18 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--paper);border-rad
 .tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:var(--sand)}
 .tbl .lat{font-size:14px}
 .rolebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.devnav button[hidden]{display:none!important}#s-dev .who .small{display:block}#s-dev .rolebar .opt-row{gap:7px}#s-dev .rolebar .opt{padding-inline:13px}#s-dev .group>.list-item:first-child{padding-top:14px}#s-dev .group>.list-item:last-child{padding-bottom:14px}
 .av svg{width:55%;height:55%}
-.team{padding:6px 18px}.tm{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.tm.head{border-top:0;padding:12px 0}.tm .av{width:34px;height:34px;border-radius:50%;background:var(--sand2);display:grid;place-items:center;font-size:14px;flex:none}.tm.head .av{width:46px;height:46px;font-size:18px;background:var(--ink);color:#fff}.tm b{display:block;font-weight:500;font-size:15px;line-height:1.35}.tm.head b{font-size:17px}.tm .small{display:block}.tm-ext{border-top:1px solid var(--line);padding:10px 0;font-size:14px;line-height:1.5}
-.kpis .big.txt{font-size:26px;line-height:1.25;padding:5px 0}
+.dept{background:var(--paper);border-radius:20px;box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+.dept-h{display:flex;align-items:center;gap:12px;width:100%;padding:18px;text-align:start}.dept-h .grow,.tm .grow,.pt .grow{flex:1;min-width:0}
+.dept-h b{display:block;font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.25}.dept-h .small{display:block}
+.dv-ch{color:#9aa0ab;transition:transform .2s;display:grid}.dept.on .dv-ch{transform:rotate(-90deg)}[dir=ltr] .dept.on .dv-ch{transform:rotate(90deg)}
+.dept-b{padding:0 12px 12px;display:grid;gap:12px}
+.pcard{background:var(--sand);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+.tm{display:flex;align-items:center;gap:12px;padding:12px 0}.tm .av{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.tm b{display:block;font-weight:500;font-size:16.5px;line-height:1.35}.tm .small{display:block}
+.pt{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}.pt .grow{flex:1 1 170px}
+.pt b{font-weight:500}.pt-b{display:flex;gap:6px;flex-wrap:wrap}.pt-b .btn{padding:8px 15px;font-size:13.5px}
+@media (min-width:900px){.dept-b{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}}
 .pend{border:1px dashed #46453d66;border-radius:18px;padding:16px 18px;margin-bottom:10px}
 /* ---- web layout on a wide screen (residents and developer) ---- */
 @media (min-width:900px){
@@ -718,7 +726,7 @@ const DEFAULT={
     {who:'דנה, דירה 17',text:'מישהו מכיר הובלות טובות? מתכננים להיכנס בסוף החודש.',time:'לפני 3 ימים'},
   ],
   chat:[],survey:null,
-  requests:[],parcel:true,news:[],role:'res',rid:'noa',store:{},a11y:{z:0},lang:'he',scope:'pilot',devRole:'admin',pending:[],thread:[],msgs:[],proj:{stage:2,next:false,v:3},devTab:'over',
+  requests:[],parcel:true,news:[],role:'res',rid:'noa',store:{},a11y:{z:0},lang:'he',scope:'pilot',devOpen:'',done:{},pending:[],thread:[],msgs:[],proj:{stage:2,next:false,v:3},devTab:'over',
 };
 let S;
 try{S=Object.assign(structuredClone(DEFAULT),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEFAULT)}
@@ -1052,62 +1060,54 @@ function devTasks(){const out=[];RES.forEach(r=>{const o=D(r.id);
   });out.forEach(t=>t.dept=deptOf(t));return out}
 const taskCard=t=>`<div class="task"><div class="row between"><span class="kicker">${esc(t.k)}</span><button class="link" data-dv="open:${t.r.id}">${t.r.name}</button></div><div style="margin-top:6px">${esc(t.t)}</div><div class="row">${t.acts.map(a=>`<button class="btn ${a[2]?'gold':''}" data-dv="${a[1]}">${a[0]}</button>`).join('')}</div></div>`;
 let inboxF='all', newsImg=null;
-const DROLES=[['admin','הנהלה'],['res','מגורים'],['eng','הנדסה'],['fin','כספים'],['law','משפטית']];
-const DTABS={admin:['over','people','money','proj'],res:['over','inbox','people','proj'],eng:['over','inbox','proj'],fin:['over','inbox','money'],law:['over','inbox']};
+const DEPTS=[['ceo','הנהלה',['ceo']],['res','מגורים',['resvp','uri','pm'],'שיווק חיצוני',['mk1','mk2','mk3','mk4']],['eng','הנדסה',['engvp','arch','planco']],['fin','כספים',['cfo','ctrl','books']],['law','משפטית',['legal'],'משרד עורכי דין חיצוני',['lx1','lx2','lx3']]];
 /* The team comes from the build: job titles on the public site, real names only in the private page (build.py --names). */
 const TEAM=/*__TEAM__*/[];
-const DHEAD={admin:'ceo',res:'resvp',eng:'engvp',fin:'cfo',law:'legal'}, DTEAM={admin:[],res:['uri','pm'],eng:['arch','planco','insp'],fin:['ctrl','books'],law:[]}, DEXT={res:['שיווק חיצוני',['mk1','mk2','mk3','mk4']],law:['משרד עורכי דין חיצוני',['lx1','lx2','lx3']]};
-const DDO={res:'קשר עם הדיירים, ביקורים, ספקים ועדכונים',eng:'שינויי דיירים, מפרט, ליקויים והתקדמות הבנייה',fin:'גבייה, מדד ותזכורות תשלום',law:'חוזים, נוסחים ואישורים לפני פרסום'};
-const DTYPES={res:['msg','req'],eng:['change','req','ticket'],fin:['req'],law:['req']};
 const TM=id=>TEAM.find(p=>p.id===id);
 /* Who handles an inquiry: changes, faults and specification questions go to engineering, payments to finance, contract to legal, the rest to residential. */
 function deptOf(t){if(t.type==='change'||t.type==='ticket'||t.kind==='design')return 'eng';if(t.kind==='special'){if(t.t.includes('תשלומים'))return 'fin';if(t.t.includes('החוזה'))return 'law';if(t.t.includes('הדירה והמפרט'))return 'eng'}return 'res'}
-const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.800 3.500-5.500 7-5.500s6.100 1.700 7 5.500"/></svg>', avOf=p=>!p||p.name===p.title||p.vacant?PERSON:esc(p.name[0]);
-const personRow=(p,cls='')=>`<div class="tm ${cls}"><span class="av">${avOf(p)}</span><span class="grow"><b>${esc(p.name)}</b>${p.name!==p.title&&!p.vacant?`<span class="small mut">${esc(p.title)}</span>`:''}</span>${p.vacant?'<span class="chip warn">טרם מונה</span>':''}</div>`;
-function teamCard(d,tasks){const h=TM(DHEAD[d]);if(!h)return '';const x=DEXT[d], ext=x?x[1].map(TM).filter(Boolean):[], named=ext.filter(p=>p.name!==p.title&&!p.name.startsWith('עו״ד')&&!/^משווק/.test(p.name));
-  return `<div class="card team">${personRow(h,'head')}${DTEAM[d].map(TM).filter(Boolean).map(p=>personRow(p)).join('')}${ext.length?`<div class="tm-ext"><span class="small mut">${x[0]}</span>${named.length?`<div>${named.map(p=>esc(p.name)).join(' · ')}</div>`:''}</div>`:''}</div>`}
-const canLegal=()=>S.devRole==='admin'||S.devRole==='res';
-const CST={review:['ממתין להצעת מחיר','warn'],quote:['ממתין לחתימת הדייר','info'],approved:['אושר','ok'],rejected:['נדחה','']};
-const pendHTML=()=>S.pending.length?`<h3 class="sub">ממתין לאישור סמנכ״ל</h3>${S.pending.map(n=>`<div class="pend"><div class="kicker">${n.kind==='construction'?'עדכון בנייה':'הודעה כללית'} · מזכיר מועד או מסירה</div><div style="margin-top:6px">${esc(n.t)}</div><div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${canLegal()?`<button class="btn gold" style="padding:9px 16px;font-size:13.5px" data-dv="legalok:${n.id}">אישור ופרסום</button><button class="btn" style="padding:9px 16px;font-size:13.5px" data-dv="legalno:${n.id}">ביטול</button>`:'<span class="small mut">האישור אצל סמנכ״לית מגורים</span>'}</div></div>`).join('')}`:'';
-function deptOver(d,tasks,tot){
-  const mine=tasks.filter(t=>t.dept===d), all=f=>RES.reduce((a,r)=>a+f(D(r.id)),0), li=(a,b)=>`<div class="list-item"><div class="grow">${a}</div>${b}</div>`;
-  const kpi=k=>`<div class="kpis">${k.map(x=>x[2]?`<button data-dvtab="${x[2]}"><div class="big ${x[3]||''}">${x[0]}</div><div class="kicker">${x[1]}</div></button>`:`<div><div class="big ${x[3]||''}">${x[0]}</div><div class="kicker">${x[1]}</div></div>`).join('')}</div>`;
-  const todo=`<h3 class="sub">דורש טיפול</h3>${mine.length?`<div class="dcols">${mine.slice(0,3).map(taskCard).join('')}</div>`+(mine.length>3?`<button class="btn block" data-dvtab="inbox">לכל ${mine.length} הפניות</button>`:''):'<div class="card empty">אין פניות פתוחות. הכול מטופל.</div>'}`;
-  const pct=Math.round(tot.paid/tot.all*100), M=n=>`₪${(n/1e6).toFixed(1)}M`, sv=RES.map(r=>D(r.id).survey).filter(Boolean), avg=sv.length?(sv.reduce((a,v)=>a+v.a.reduce((x,y)=>x+y,0)/v.a.length,0)/sv.length).toFixed(1):'–';
-  if(d==='admin')return kpi([[RES.length,'דיירים','people'],[pct+'%','נגבה מסך החוזים','money'],[NOW_STAGE,'שלב הבנייה','proj','txt'],[avg,'שביעות רצון מתוך 5']])+
-    `<h3 class="sub">המחלקות</h3><div class="group">${DROLES.slice(1).map(([k,t])=>{const h=TM(DHEAD[k]),n=tasks.filter(x=>x.dept===k).length;return `<button class="who" data-dv="role:${k}"><span class="av">${avOf(h)}</span><span class="grow"><b>${t}</b>${h?`<span class="small mut">${esc(h.name)}${h.name!==h.title?' · '+esc(h.title):''}</span>`:''}</span>${n?`<span class="chip warn">${n}&nbsp;<span>פתוחות</span></span>`:'<span class="chip ok">הכול מטופל</span>'}<span style="color:#9aa0ab">${ICON.chev}</span></button>`}).join('')}</div>${pendHTML()}`;
-  if(d==='res')return kpi([[mine.length,'פניות ממתינות','inbox'],[RES.length,'דיירים','people'],[sv.length,'סקרים שהתקבלו'],[S.news.length,'עדכונים שפורסמו','proj']])+todo+pendHTML()+
-    `<h3 class="sub">פעולות מהירות</h3><div class="svc"><button data-dvtab="proj">${ICON.cam}<span><b>פרסום עדכון</b><br><span class="small mut">טקסט ותמונה מהאתר</span></span></button><button data-dv="broadcast">${ICON.bell}<span><b>הודעה לכל הדיירים</b><br><span class="small mut">נשלחת כהודעה אישית</span></span></button></div>`;
-  if(d==='eng'){const ch=[];RES.forEach(r=>D(r.id).changes.forEach(c=>ch.push([r,c])));
-    return kpi([[mine.length,'ממתינים להנדסה','inbox'],[ch.filter(x=>x[1].status==='quote').length,'אצל הדייר לחתימה'],[ch.filter(x=>x[1].status==='approved').length,'שינויים שאושרו'],[tasks.filter(t=>t.type==='ticket').length,'ליקויים פתוחים']])+
-    `<h3 class="sub">התקדמות הבנייה</h3><div class="card"><div class="row between"><b>${NOW_STAGE}</b><span class="small mut">${stageOf()}</span></div>${msBar()}${MILESTONES[S.proj.stage+1]?`<div class="small mut">אחר כך: ${MILESTONES[S.proj.stage+1].t}</div>`:''}<button class="btn block" style="margin-top:12px" data-dvtab="proj">עדכון השלב</button></div>`+todo+
-    `<h3 class="sub">כל שינויי הדיירים</h3><div class="group">${ch.length?ch.map(([r,c])=>li(`${esc(c.title)}<div class="small mut">${r.name}${c.price?' · '+nis(c.price):''}</div>`,`<span class="chip ${CST[c.status][1]}">${CST[c.status][0]}</span>`)).join(''):li('אין שינויים','')}</div>`}
-  if(d==='fin'){const nx=RES.map(r=>nextPayment(r.id)).filter(Boolean), soon=nx.length?nx.map(n=>n.due).sort()[0]:null;
-    return kpi([[M(tot.paid),'נגבה עד היום','money'],[M(tot.all-tot.paid),'נותר לגבייה','money'],[M(nx.reduce((a,n)=>a+n.total,0)),'התשלומים הבאים','money'],[mine.length,'שאלות על תשלומים','inbox']])+(mine.length?todo:'')+
-    `<h3 class="sub">גבייה לפי שלב תשלום</h3><div class="group">${PAYMENTS.map(p=>{const rows=RES.map(r=>payRows(r.id).find(x=>x.id===p.id)),n=rows.filter(x=>x.paid).length;return li(`${p.name}<div class="small mut">${fmtDate(p.due)} · ${nis(rows.reduce((a,x)=>a+x.total,0))}</div>`,`<span class="chip ${n===RES.length?'ok':''}">${n===RES.length?'נגבה':n+' מתוך '+RES.length}</span>`)}).join('')}</div>
-    <h3 class="sub">מדד תשומות הבנייה</h3><div class="group">${li('מדד בסיס',`<b>${BASE_INDEX}</b>`)}${li('מדד אחרון',`<b>${CUR_INDEX}</b>`)}${li('הצמדה',`<b>${((CUR_INDEX/BASE_INDEX-1)*100).toFixed(1)}%</b>`)}</div>`}
-  return kpi([[RES.length,'חוזים חתומים'],[S.pending.length,'נוסחים שממתינים לאישור'],[RES.filter(r=>D(r.id).protocolSigned).length,'פרוטוקולי מסירה'],[mine.length,'שאלות על החוזה','inbox']])+(mine.length?todo:'')+pendHTML()+
-    `<h3 class="sub">טיוטות לבדיקה משפטית</h3><div class="group">${[['privacy','מדיניות פרטיות'],['terms','תנאי שימוש'],['access','הצהרת נגישות']].map(x=>li(x[1],`<button class="link" data-open="${x[0]}">לקריאה</button>`)).join('')}</div>
-    <h3 class="sub">לאישור לפני העלייה לאוויר</h3><div class="group">${['הצגת שנים משוערות באבני הדרך','לוח הבניין, הודעות בין דיירים'].map(x=>li(x,'<span class="chip warn">פתוח</span>')).join('')}</div>
-    <h3 class="sub">חוזי המכר</h3><div class="group">${RES.map(r=>li(`${r.name}<div class="small mut lat" style="text-align:start">${r.apt}</div>`,`<button class="link" data-dv="contract:${r.id}">לצפייה</button>`)).join('')}</div>`;
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.800 3.500-5.500 7-5.500s6.100 1.700 7 5.500"/></svg>', avOf=p=>!p||p.group||p.name===p.title||p.vacant?PERSON:esc(p.name[0]);
+const pendHTML=()=>S.pending.length?`<h3 class="sub">ממתין לאישור סמנכ״ל</h3>${S.pending.map(n=>`<div class="pend"><div class="kicker">${n.kind==='construction'?'עדכון בנייה':'הודעה כללית'} · מזכיר מועד או מסירה</div><div style="margin-top:6px">${esc(n.t)}</div><div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn gold" style="padding:9px 16px;font-size:13.5px" data-dv="legalok:${n.id}">אישור ופרסום</button><button class="btn" style="padding:9px 16px;font-size:13.5px" data-dv="legalno:${n.id}">ביטול</button></div></div>`).join('')}`:'';
+/* What waits for each person right now. t: the task, s: a line under it, b: buttons. info rows are status, not tasks. */
+function personTasks(id,every,tot){
+  const bt=(act,l,gold)=>`<button class="btn ${gold?'gold':''}" data-dv="${act}">${l}</button>`, go=(tab,l)=>`<button class="btn" data-dvtab="${tab}">${l}</button>`, od=(k,l)=>S.done[k]?null:bt('done:'+k,l||'סיום',1);
+  const inq=f=>every.filter(f).map(t=>({t:esc(t.t),s:`${t.k} · ${t.r.name}`,b:t.acts.map(a=>bt(a[1],a[0],a[2])).join('')})), ch=st=>RES.flatMap(r=>D(r.id).changes.filter(c=>c.status===st).map(c=>[r,c])), dn=(k,o)=>S.done[k]?[]:[{...o,b:(o.b||'')+od(k)}];
+  const sv=RES.filter(r=>D(r.id).survey), av=r=>{const a=D(r.id).survey.a;return (a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)}, st=S.proj.stage;
+  if(id==='ceo')return [{info:1,t:'נגבה מסך החוזים',v:Math.round(tot.paid/tot.all*100)+'%'},{info:1,t:'שלב הבנייה',v:NOW_STAGE},{info:1,t:'שביעות רצון מתוך 5',v:sv.length?(sv.reduce((a,r)=>a+ +av(r),0)/sv.length).toFixed(1):'אין עדיין סקרים'}];
+  if(id==='resvp')return [...S.pending.map(n=>({t:esc(n.t),s:'עדכון שממתין לאישור',b:bt('legalok:'+n.id,'אישור ופרסום',1)+bt('legalno:'+n.id,'ביטול')})),...sv.flatMap(r=>dn('sv-'+r.id,{t:'סקר חדש התקבל',s:`${r.name} · ${av(r)} מתוך 5`})),...dn('upd-'+st,{t:'פרסום עדכון לדיירים על השלב הנוכחי',s:NOW_STAGE,b:go('proj','כתיבת עדכון')})];
+  if(id==='uri'){const no=RES.length-sv.length;return [...inq(t=>t.dept==='res'&&!(t.type==='req'&&t.kind!=='special')),...(no?[{t:'תזכורת למילוי סקר שביעות הרצון',s:no===1?'דייר אחד עוד לא מילא':no+' דיירים עוד לא מילאו',b:S.done.svr?'<span class="chip ok">נשלחה תזכורת</span>':bt('svremind','שליחת תזכורת',1),info:S.done.svr?1:0}]:[])]}
+  if(id==='pm')return inq(t=>t.dept==='res'&&t.type==='req'&&t.kind!=='special');
+  if(id==='engvp')return [...inq(t=>t.type==='ticket'),{t:'עדכון שלב הבנייה כשהשלב מסתיים',s:'עכשיו: '+NOW_STAGE,b:go('proj','עדכון השלב')}];
+  if(id==='arch')return inq(t=>t.dept==='eng'&&t.type!=='ticket');
+  if(id==='planco')return [...ch('approved').flatMap(([r,c])=>dn('pl-'+r.id+'-'+c.id,{t:'עדכון התוכנית לפי שינוי שאושר',s:`${esc(c.title)} · ${r.name}`})),...ch('quote').map(([r,c])=>({t:'מעקב אחרי חתימת הדייר על הצעת המחיר',s:`${esc(c.title)} · ${r.name}`,b:bt(`nudge:${r.id}:${c.id}`,'שליחת תזכורת')}))];
+  if(id==='cfo')return [{t:'מעקב גבייה',s:`נותר לגבות ${nis(tot.all-tot.paid)}`,b:go('money','למסך הגבייה')},...(st>=2?dn('exc',{t:'בדיקת מועד התשלום של סיום חפירה ודיפון',s:'השלב הסתיים, התשלום רשום ל-'+fmtDate(PAYMENTS.find(p=>/חפירה/.test(p.name)).due)}):[])];
+  if(id==='ctrl')return [...inq(t=>t.dept==='fin'),...dn('idx',{t:'עדכון מדד תשומות הבנייה',s:`מדד אחרון ${CUR_INDEX} · בסיס ${BASE_INDEX}`})];
+  if(id==='books')return RES.map(r=>[r,nextPayment(r.id)]).filter(x=>x[1]).map(([r,n])=>({t:`התשלום הבא של ${r.name}`,s:`${nis(n.total)} · ${fmtDate(n.due)}`,b:bt(`paid:${r.id}:${n.id}`,'התקבל',1)+bt('remind:'+r.id,'תזכורת')}));
+  if(id==='legal')return [...inq(t=>t.dept==='law'),...[['privacy','מדיניות פרטיות'],['terms','תנאי שימוש'],['access','הצהרת נגישות']].flatMap(x=>dn('lg-'+x[0],{t:'אישור הנוסח',s:x[1],b:`<button class="btn" data-open="${x[0]}">לקריאה</button>`})),...dn('lg-years',{t:'אישור לפני העלייה לאוויר',s:'הצגת שנים משוערות באבני הדרך'}),...dn('lg-board',{t:'אישור לפני העלייה לאוויר',s:'לוח הבניין, הודעות בין דיירים'})];
+  if(id==='lx')return RES.map(r=>({info:1,t:'חוזה מכר',s:`${r.name} · <span class="lat">${r.apt}</span>`,b:bt('contract:'+r.id,'לצפייה')}));
+  return [];
 }
+const nTasks=l=>l.filter(x=>!x.info).length;
+const cntChip=n=>n?`<span class="chip warn">${n===1?'משימה אחת':n+' משימות'}</span>`:'';
+const taskRow=x=>`<div class="pt ${x.b?'':'flat'}"><div class="grow"><div>${x.t}</div>${x.s?`<div class="small mut">${x.s}</div>`:''}</div>${x.v?`<b>${x.v}</b>`:''}${x.b?`<div class="pt-b">${x.b}</div>`:''}</div>`;
+function staffCard(p,l){return `<section class="pcard"><div class="tm"><span class="av">${avOf(p)}</span><span class="grow"><b>${esc(p.name)}</b>${p.name!==p.title&&p.title?`<span class="small mut">${esc(p.title)}</span>`:''}</span>${cntChip(nTasks(l))}</div>${l.length?l.map(taskRow).join(''):'<div class="pt flat mut">אין משימות פתוחות</div>'}</section>`}
+function deptBlock([k,t,ids,xt,xids],every,tot){
+  const ps=ids.map(TM).filter(Boolean), ls=ps.map(p=>personTasks(p.id,every,tot)), on=S.devOpen===k, n=ls.reduce((a,l)=>a+nTasks(l),0), first=ps.map(p=>p.name===p.title?p.title:p.name.split(' ')[0]).join(' · ');
+  const xp=(xids||[]).map(TM).filter(Boolean), names=xp.filter(p=>p.name!==p.title&&!/^(עו״ד|משווק)/.test(p.name)).map(p=>p.name).join(' · ');
+  return `<div class="dept ${on?'on':''}"><button class="dept-h" data-dv="dept:${k}" aria-expanded="${on}"><span class="grow"><b>${t}</b><span class="small mut">${first.split(' · ').map(x=>`<span>${esc(x)}</span>`).join(' · ')}</span></span>${cntChip(n)}<span class="dv-ch">${ICON.chev}</span></button>
+  ${on?`<div class="dept-b">${ps.map((p,i)=>staffCard(p,ls[i])).join('')}${xp.length?staffCard({group:1,name:names||xt,title:names?xt:''},k==='law'?personTasks('lx'):[]):''}</div>`:''}</div>`}
 const LEGALRX=/מסיר|מועד|תאריך|אכלוס|טופס 4|handover|deliver|date|move.?in/i;
 function renderDev(){
-  if(!DTABS[S.devRole])S.devRole='admin';
-  if(!DTABS[S.devRole].includes(S.devTab))S.devTab='over';
-  const every=devTasks(), tab=S.devTab, tasks=tab==='inbox'?every.filter(t=>t.dept===S.devRole):every, badge=every.filter(t=>t.dept===S.devRole).length;
+  const tab=S.devTab, tasks=devTasks();
   const tot=RES.reduce((a,r)=>{const rows=payRows(r.id);a.all+=rows.reduce((x,y)=>x+y.total,0);a.paid+=rows.filter(y=>y.paid).reduce((x,y)=>x+y.total,0);return a},{all:0,paid:0});
-  $$('.devnav button').forEach(b=>{b.classList.toggle('on',b.dataset.dvtab===tab);b.hidden=!DTABS[S.devRole].includes(b.dataset.dvtab)});
-  const bd=$('#inboxBadge');bd.hidden=!badge;bd.textContent=badge;
+  $$('.devnav button').forEach(b=>{b.classList.toggle('on',b.dataset.dvtab===tab)});
+  const bd=$('#inboxBadge');bd.hidden=!tasks.length;bd.textContent=tasks.length;
   let h='';
   if(tab==='over'){
-    const dn=DROLES.find(x=>x[0]===S.devRole)[1];
-    h=`<h2 class="title" data-k="CONTROL CENTER">${S.devRole==='admin'?'מרכז הבקרה':dn}</h2>
-    <div class="rolebar" role="group" aria-label="מחלקות"><div class="opt-row">${DROLES.map(x=>`<button class="opt ${S.devRole===x[0]?'on':''}" aria-pressed="${S.devRole===x[0]}" data-dv="role:${x[0]}">${x[1]}</button>`).join('')}</div></div>
-    ${DDO[S.devRole]?`<p class="small mut" style="margin:-6px 0 14px">${DDO[S.devRole]}</p>`:''}${teamCard(S.devRole)}${deptOver(S.devRole,every,tot)}`;
+    h=`<h2 class="title" data-k="CONTROL CENTER">מרכז הבקרה</h2>${DEPTS.map(d=>deptBlock(d,tasks,tot)).join('')}`;
   }
   if(tab==='inbox'){
-    const F=[['all','הכול'],['msg','הודעות'],['change','שינויים'],['req','בקשות'],['ticket','קריאות']].filter(f=>f[0]==='all'||DTYPES[S.devRole].includes(f[0])), list=tasks.filter(t=>inboxF==='all'||t.type===inboxF);
+    const F=[['all','הכול'],['msg','הודעות'],['change','שינויים'],['req','בקשות'],['ticket','קריאות']], list=tasks.filter(t=>inboxF==='all'||t.type===inboxF);
     h=`<h2 class="title" data-k="INBOX">פניות</h2>
     <div class="opt-row" style="margin-bottom:16px">${F.map(f=>`<button class="opt ${inboxF===f[0]?'on':''}" data-dv="filter:${f[0]}">${f[1]} · ${f[0]==='all'?tasks.length:tasks.filter(t=>t.type===f[0]).length}</button>`).join('')}</div>
     ${list.length?`<div class="dcols">${list.map(taskCard).join('')}</div>`:'<div class="card empty">אין פניות בקטגוריה הזו</div>'}`;
@@ -1172,7 +1172,10 @@ function sendMsg(id,t){const o=D(id);(o.thread=o.thread||[]).push({me:false,t});
 function devAct(a){
   const [act,id,arg]=a.split(':'), o=id&&RES.some(r=>r.id===id)?D(id):null, r=RES.find(x=>x.id===id), keep=()=>{const y=$('#main').scrollTop;save();renderAll();$('#main').scrollTop=y};
   if(act==='filter'){inboxF=id;renderDev()}
-  else if(act==='role'){S.devRole=id;S.devTab='over';inboxF='all';save();renderDev();$('#main').scrollTop=0}
+  else if(act==='dept'){S.devOpen=S.devOpen===id?'':id;save();renderDev();const b=$(`[data-dv="dept:${id}"]`),m=$('#main');b.focus({preventScroll:true});if(S.devOpen)m.scrollTop+=b.getBoundingClientRect().top-m.getBoundingClientRect().top-14}
+  else if(act==='done'){S.done[id]=1;keep();toast('המשימה סומנה כבוצעה')}
+  else if(act==='svremind'){RES.filter(x=>!D(x.id).survey).forEach(x=>sendMsg(x.id,'נשמח לשמוע איך היה עד עכשיו. סקר קצר מחכה לך באפליקציה.'));S.done.svr=1;keep();toast('התזכורת נשלחה')}
+  else if(act==='nudge'){const c=o.changes.find(x=>x.id===arg);sendMsg(id,'תזכורת: הצעת המחיר עבור '+c.title+' ממתינה לחתימה שלך.');toast('תזכורת נשלחה ל'+r.name)}
   else if(act==='legalok'){const i=S.pending.findIndex(n=>String(n.id)===id);if(i>=0){S.news.unshift(S.pending.splice(i,1)[0]);keep();toast('אושר ופורסם לכל הדיירים.')}}
   else if(act==='legalno'){S.pending=S.pending.filter(n=>String(n.id)!==id);keep()}
   else if(act==='reply'){const th=o.thread.slice(-4);
@@ -1558,7 +1561,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-g]');if(g){lbOpen(g.dataset.g);return}
   const dv=e.target.closest('[data-dv]');if(dv){devAct(dv.dataset.dv);return}
   const sc=e.target.closest('button[data-scope],#scopeBtn');if(sc){S.scope=sc.dataset.scope||(S.scope==='pilot'?'full':'pilot');if(S.scope==='pilot')S.stage='build';save();closeSheet();applyScope();setStage(S.stage);go('home');toast(S.scope==='pilot'?'תצוגת הפיילוט: שלב הבנייה בלבד':'החזון המלא: כל שלושת השלבים');return}
-  const dt=e.target.closest('[data-dvtab]');if(dt){if(!DTABS[S.devRole].includes(dt.dataset.dvtab)){toast('לתפקיד הזה אין הרשאה למסך הזה');return}S.devTab=dt.dataset.dvtab;save();renderDev();$('#main').scrollTop=0;return}
+  const dt=e.target.closest('[data-dvtab]');if(dt){S.devTab=dt.dataset.dvtab;save();renderDev();$('#main').scrollTop=0;return}
   const ao=e.target.closest('[data-allok]');if(ao){PROTOCOL[ao.dataset.allok].forEach(it=>{const k=ao.dataset.allok+'|'+it;if(!S.protocol[k])S.protocol[k]='ok'});save();const y=$('#main').scrollTop;renderHandover();$('#main').scrollTop=y;return}
   const sv=e.target.closest('[data-save]');if(sv){const r=cur(),k=sv.dataset.save,slug=r.apt.toLowerCase().replace(/^the /,'').replace(/\s+/g,'-');
     if(k==='contract')saveFile('contract-'+slug+'-sample.pdf','contract_'+r.id);
