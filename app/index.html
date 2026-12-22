@@ -1807,11 +1807,11 @@ function renderHome(){
   const quick=[['data-goto="money"','card','תשלומים'],['data-goto="docs"','doc','מסמכים'],st==='build'?['data-goto="apt:changes"','pen','שינויים']:st==='handover'?['data-goto="apt:handover"','key','מסירה']:['data-open="ticket"','tool','תקלה'],['data-open="chat"','chat','הודעה']];
   $('#s-home').innerHTML=`
     <div class="hero-full hs">${heroSlides(r,st)}<div class="in"><div class="welc">Welcome to</div><div class="latin">SEA HOUSE</div><div class="aptline">${r.apt}</div><h1 class="greet">${greeting()}, ${r.name}</h1><p>${msg}</p>${stat}</div></div>
+    <button class="homecard" data-goto="apt:plan"><img src="${A[r.plan]}" alt=""><span class="grow" style="flex:1"><span class="kicker">הדירה שלי</span><span class="lat">${r.apt}</span><span class="small mut">${floorTxt(r)} · ${r.sqm} מ״ר</span></span><span class="chev" style="color:#9aa0ab">${ICON.chev}</span></button>
+    <div class="quick">${quick.map(q=>`<button ${q[0]}><span class="ci">${ICON[q[1]]}</span>${q[2]}</button>`).join('')}</div>
     <div class="next"><div class="grow"><div class="kicker">${next[0]}</div><div style="margin-top:6px;font-size:16px">${next[1]}</div></div>${next[2]?`<button class="btn gold" ${next[3]}>${next[2]}</button>`:''}</div>
     ${personCard()}
     ${surveyCard()}
-    <div class="quick">${quick.map(q=>`<button ${q[0]}><span class="ci">${ICON[q[1]]}</span>${q[2]}</button>`).join('')}</div>
-    <button class="homecard" data-goto="apt:plan"><img src="${A[r.plan]}" alt=""><span class="grow" style="flex:1"><span class="kicker">הדירה שלי</span><span class="lat">${r.apt}</span><span class="small mut">${floorTxt(r)} · ${r.sqm} מ״ר</span></span><span class="chev" style="color:#9aa0ab">${ICON.chev}</span></button>
     <h3 class="sub">הודעות</h3>
     <div class="card">${NOTIFS().slice(0,2).map(n=>`<div class="list-item"><div class="grow"><b style="font-size:14.5px">${n.t}</b><div class="small mut">${n.d}</div></div>${n.kind==='critical'?'':n.kind==='personal'?'<span class="chip">אישי</span>':''}</div>`).join('')}</div>
     ${st==='build'?`<h3 class="sub">מהאתר</h3><button class="full" data-goto="apt:progress" style="display:block;width:100%"><img src="${A.site}" alt="${PHOTOS[0].cap}"></button><p class="cap">${PHOTOS[0].cap} · ${PHOTOS[0].date}</p>`:''}
