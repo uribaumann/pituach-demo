@@ -2,7 +2,9 @@
 import base64, json, pathlib, re, sys
 root = pathlib.Path(__file__).parent
 mime = {".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".pdf": "application/pdf"}
-assets = {p.stem: [mime[p.suffix], base64.b64encode(p.read_bytes()).decode()]
+# assets/ is a link to the residents app's folder; assets-light/ holds smaller versions of the heavy files, since everything is inlined here.
+light = lambda p: root / "assets-light" / p.name if (root / "assets-light" / p.name).exists() else p
+assets = {p.stem: [mime[p.suffix], base64.b64encode(light(p).read_bytes()).decode()]
           for p in sorted((root / "assets").iterdir()) if p.suffix in mime}
 src = (root / "src" / "admin.src.html").read_text(encoding="utf-8")
 boot = ("const A0=" + json.dumps(assets) + ";const A={},AB={};for(const k in A0){const b=atob(A0[k][1]),u=new Uint8Array(b.length);"

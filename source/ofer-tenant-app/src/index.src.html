@@ -764,11 +764,11 @@ const PHOTOS=[
   {cap:'הצבת עגורן שני באתר',date:'14 באוקטובר 2026'},
 ];
 const RES=[
-  {id:'noa',name:'נועה',apt:'THE SOUTH WEST APT',floor:5,sqm:140,out:'מרפסת 27 מ״ר',beds:'3 + ממ״ד',dir:'דרום־מערב, לים',plan:'plan_sw',co:'איתי',price:9650000,hero:{build:'tower_hero',handover:'sea_sunset',after:'dusk'},gal:['walk','stone','kitchen','shelf','feet','terrace'],unit:18},
-  {id:'yonatan',name:'יונתן',apt:'THE SEAGAL',sub:'PENTHOUSE',floor:12,sqm:370,out:'מרפסות 125 מ״ר',beds:'4 + חדר עבודה',dir:'קומה מלאה, 360° לים ולעיר',plan:'plan_seagal',co:'שירה',price:41000000,hero:{build:'ph_day',handover:'terrace',after:'dusk'},gal:['terrace','walk','dusk','dining','stone','sofa'],unit:46},
-  {id:'maya',name:'מאיה',apt:'THE NORTH WEST SEA VIEW PENTHOUSE',sub:'PENTHOUSE',floor:11,sqm:239,out:'מרפסות 108 מ״ר',beds:'3 + ממ״ד',dir:'צפון־מערב, לים',plan:'plan_ph',price:24500000,hero:{build:'ph_day',handover:'sea_sunset',after:'terrace'},gal:['walk','terrace','sofa','stone','dining','dusk'],unit:44},
-  {id:'daniel',name:'דניאל',apt:'THE NORTH EAST MINI PENTHOUSE',sub:'MINI PENTHOUSE',floor:10,sqm:156,out:'מרפסת 42 מ״ר',beds:'3 + ממ״ד',dir:'צפון־מזרח',plan:'plan_mini',co:'רוני',price:12800000,hero:{build:'tower_sunset',handover:'sea_sunset',after:'dining'},gal:['sofa','kitchen','dining','shelf','feet','terrace'],unit:41},
-  {id:'tamar',name:'תמר',apt:'THE SOUTH EAST GARDEN APT',sub:'GARDEN',floor:0,sqm:116,out:'גינה 48 מ״ר',beds:'2 + ממ״ד',dir:'דרום־מזרח, לגינה',plan:'plan_garden',price:8200000,hero:{build:'garden',handover:'green',after:'pool'},gal:['green','pool','throw','kitchen','shelf','feet'],unit:2},
+  {id:'noa',name:'נועה',apt:'THE SOUTH WEST APT',floor:5,sqm:140,out:'מרפסת 27 מ״ר',beds:'3 + ממ״ד',dir:'דרום־מערב, לים',plan:'plan_sw',co:'איתי',price:9650000,hero:{build:'tower_hero',handover:'sea_sunset',after:'dusk'},gal:['sofa','dining','terrace','dusk','shelf','sea_welcome'],unit:18},
+  {id:'yonatan',name:'יונתן',apt:'THE SEAGAL',sub:'PENTHOUSE',floor:12,sqm:370,out:'מרפסות 125 מ״ר',beds:'4 + חדר עבודה',dir:'קומה מלאה, 360° לים ולעיר',plan:'plan_seagal',co:'שירה',price:41000000,hero:{build:'ph_day',handover:'terrace',after:'dusk'},gal:['terrace','dusk','dining','sofa','sea_sunset','ph_day'],unit:46},
+  {id:'maya',name:'מאיה',apt:'THE NORTH WEST SEA VIEW PENTHOUSE',sub:'PENTHOUSE',floor:11,sqm:239,out:'מרפסות 108 מ״ר',beds:'3 + ממ״ד',dir:'צפון־מערב, לים',plan:'plan_ph',price:24500000,hero:{build:'ph_day',handover:'sea_sunset',after:'terrace'},gal:['sofa','terrace','dining','dusk','sea_welcome','ph_day'],unit:44},
+  {id:'daniel',name:'דניאל',apt:'THE NORTH EAST MINI PENTHOUSE',sub:'MINI PENTHOUSE',floor:10,sqm:156,out:'מרפסת 42 מ״ר',beds:'3 + ממ״ד',dir:'צפון־מזרח',plan:'plan_mini',co:'רוני',price:12800000,hero:{build:'tower_sunset',handover:'sea_sunset',after:'dining'},gal:['dining','sofa','shelf','terrace','dusk','sea_sunset'],unit:41},
+  {id:'tamar',name:'תמר',apt:'THE SOUTH EAST GARDEN APT',sub:'GARDEN',floor:0,sqm:116,out:'גינה 48 מ״ר',beds:'2 + ממ״ד',dir:'דרום־מזרח, לגינה',plan:'plan_garden',price:8200000,hero:{build:'garden',handover:'green',after:'pool'},gal:['green','pool','shelf','garden','lobby','pool_in'],unit:2},
 ];
 const PER=['thread','msgs','stage','tab','readNotifs','paid','changes','appt','protocol','protocolSigned','tickets','requests','parcel','chat','survey'];
 const cur=()=>RES.find(r=>r.id===S.rid)||RES[0];
@@ -1014,12 +1014,12 @@ function renderService(){
 }
 
 /* ---------- render: more (club/community) ---------- */
-const ROAD=[['sea_sunset','מסירה דיגיטלית','זימון למסירה, פרוטוקול לפי חדרים ותיעוד במקום אחד','שלב 2'],['lobby_desk','מדריך הדירה','מערכות, ספקים, תעודות אחריות ותזכורות בדק','שלב 2'],['pool_in','חברת הניהול באפליקציה','היכרות לפני האכלוס: אנשי קשר, נהלים ומתקני הבניין','שלב 2'],['stone','תיק הדירה הדיגיטלי','כל השינויים, החומרים והאחריות, ועובר לבעלים הבאים','שלב 3'],['garden','שנה ראשונה מלווה','תזכורת לפני שכל תקופת בדק נגמרת','שלב 3']];
+const ROAD=[['sea_sunset','מסירה דיגיטלית','זימון למסירה, פרוטוקול לפי חדרים ותיעוד במקום אחד','שלב 2'],['lobby_desk','מדריך הדירה','מערכות, ספקים, תעודות אחריות ותזכורות בדק','שלב 2'],['pool_in','חברת הניהול באפליקציה','היכרות לפני האכלוס: אנשי קשר, נהלים ומתקני הבניין','שלב 2'],['shelf','תיק הדירה הדיגיטלי','כל השינויים, החומרים והאחריות, ועובר לבעלים הבאים','שלב 3'],['garden','שנה ראשונה מלווה','תזכורת לפני שכל תקופת בדק נגמרת','שלב 3']];
 function renderMore(){
   if(S.scope==='pilot'){$('#s-more').innerHTML=`<h2 class="title" data-k="ROADMAP">בהמשך</h2><p class="mut" style="text-align:center;margin:-10px 0 20px">הפיילוט מתמקד בשלב הבנייה. אלה היכולות שיתווספו בשלבים הבאים.</p>${ROAD.map(x=>`<div class="card img"><img src="${A[x[0]]}" alt=""><div class="in"><div class="row between"><b>${x[1]}</b><span class="chip">${x[3]}</span></div><p class="small mut" style="margin-top:6px">${x[2]}</p></div></div>`).join('')}<button class="btn gold block" data-scope="full">להצגת החזון המלא</button>`;return}
   const r=cur(),o=S;const ch=S.changes.filter(c=>c.status==='approved');
   $('#s-more').innerHTML=`<h2 class="title" data-k="HOME BOOK">תיק הדירה</h2>
-    <div class="card hero" style="background-image:url(${A.stone});min-height:240px"><div class="in"><div class="kicker">תיק הדירה הדיגיטלי</div><div class="big" style="margin:6px 0;font-size:26px">כל מה שצריך לדעת על הבית, במקום אחד</div><p class="mut" style="font-size:14.5px">השינויים, החומרים והאחריות. כשמוכרים, התיק עובר לבעלים הבאים.</p></div></div>
+    <div class="card hero" style="background-image:url(${A.shelf});min-height:240px"><div class="in"><div class="kicker">תיק הדירה הדיגיטלי</div><div class="big" style="margin:6px 0;font-size:26px">כל מה שצריך לדעת על הבית, במקום אחד</div><p class="mut" style="font-size:14.5px">השינויים, החומרים והאחריות. כשמוכרים, התיק עובר לבעלים הבאים.</p></div></div>
     <div class="card">${[['שינויים שאושרו',ch.length?ch.map(c=>esc(c.title)).join(' · '):'אין עדיין'],['חומרים וגמרים','ריצוף, חיפויים, מטבח וכלים סניטריים, לפי המפרט'],['מערכות ואחריות','מיזוג, מים חמים, אלומיניום וממ״ד, עם תעודות האחריות'],['פרוטוקול המסירה',S.protocolSigned?'נחתם ונשמר':'יתווסף במסירה']].map(x=>`<div class="list-item"><div class="grow"><b style="font-size:14.5px">${x[0]}</b><div class="small mut">${x[1]}</div></div></div>`).join('')}</div>
     <button class="btn block" data-toast="בגרסה המלאה: שיתוף התיק עם קונה, בהרשאה שלך">העברת התיק לבעלים הבאים</button>
     <h3 class="sub">שנה ראשונה מלווה</h3>
@@ -1267,7 +1267,7 @@ const SHEETS={
     openSheet(`<h3>התראות</h3><div class="card">${NOTIFS().map(n=>`<div class="list-item"><div class="grow"><b style="font-size:14.5px">${n.t}</b><div class="small mut">${n.d}</div></div>${n.kind==='critical'?'':n.kind==='marketing'?'<span class="chip gold">הטבה</span>':''}</div>`).join('')}</div><button class="btn ghost block" data-open="settings">הגדרות התראות</button>`);
   },
   settings(){
-    const P=[['critical','הודעות קריטיות','תשלומים, מסירה ובטיחות. תמיד פעיל',true],['payments','תזכורות תשלום','שבוע לפני כל מועד'],['construction','עדכוני בנייה','תמונות ואבני דרך'],];
+    const P=[['critical','הודעות קריטיות','תשלומים, מסירה ובטיחות. תמיד פעיל',true],['payments','תזכורות תשלום','שבוע לפני כל מועד'],['construction','עדכוני בנייה','תמונות ואבני דרך']];
     openSheet(`<h3>הגדרות</h3><b class="small mut">דמו: כניסה כדייר אחר</b><div style="margin:6px 0 22px">${RES.map(r=>`<button class="who ${r.id===S.rid?'on':''}" data-res="${r.id}"><span class="av">${r.name[0]}</span><span class="grow"><b>${r.name}</b><span class="lat small mut">${r.apt}</span></span><span class="small mut">${floorTxt(r)}</span></button>`).join('')}</div><b class="small mut">התראות</b><div class="card" style="margin-top:6px">${P.map(p=>`<div class="list-item"><div class="grow"><b style="font-size:14.5px">${p[1]}</b><div class="small mut">${p[2]}</div></div><button class="switch ${S.prefs[p[0]]?'on':''} ${p[3]?'locked':''}" role="switch" aria-checked="${!!S.prefs[p[0]]}" aria-label="${p[1]}" data-pref="${p[0]}" ${p[3]?'disabled':''}></button></div>`).join('')}</div>
     <b class="small mut">נגישות ושפה</b><div class="card" style="margin-top:6px">
       <div class="list-item"><div class="grow"><b style="font-size:14.5px">שפה</b></div><div class="opt-row"><button class="opt ${LANG==='he'?'on':''}" data-lang="he">עברית</button><button class="opt ${LANG==='en'?'on':''}" data-lang="en">English</button></div></div>
@@ -1468,12 +1468,13 @@ function openContract(){
 }
 
 /* ---------- gallery ---------- */
-const GCAT=[['sea','הים והנוף'],['bld','הבניינים'],['common','לובי ובריכה'],['in','פנים הדירה']];
+const GCAT=[['sea','הים והנוף'],['bld','הבניינים'],['common','לובי ובריכה'],['in','פנים הדירה'],['tree','דירות TREE HOUSE']];
 const GALLERY=[
   ['sea_welcome','הים, מהמרפסות של SEA HOUSE','sea'],['sea_sunset','שקיעה מול חוף אכדיה','sea'],['aerial','הרצליה פיתוח, מבט מהאוויר','sea'],['sail','הים','sea'],
   ['tower','המגדל והבניינים','bld'],['tower_sunset','המגדל מול הים','bld'],['ph_day','קומות הפנטהאוז','bld'],['street','מבט מהרחוב','bld'],['garden','הגן והשבילים','bld'],['exterior','הבניינים והגן','bld'],['tree_welcome','TREE HOUSE','bld'],['tree_facade','המרפסות של TREE HOUSE','bld'],
   ['lobby_desk','לובי הכניסה','common'],['lobby_lounge','פינת הישיבה בלובי','common'],['pool_in','הבריכה','common'],['tree_lobby','הלובי של TREE HOUSE','common'],['lobby','הגינה הפנימית','common'],
-  ['sofa','הים, מכל חדר','in'],['dining','פינת האוכל מול הים','in'],['walk','הסלון והמטבח','in'],['terrace','המרפסת, בשעת ערב','in'],['dusk','הסלון בשקיעה','in'],['stone','אי המטבח','in'],['kitchen','המטבח','in'],['shelf','פרטים במטבח','in'],['feet','אור של אחר הצהריים','in'],['pool','ליד הבריכה','in'],['throw','רגע בחוץ','in'],['green','פינת ישיבה בגינה','in'],['portrait','רגע של שקט','in']];
+  ['sofa','הים, מכל חדר','in'],['dining','פינת האוכל מול הים','in'],['terrace','המרפסת, בשעת ערב','in'],['dusk','הסלון בשקיעה','in'],['shelf','פרטים במטבח','in'],['pool','ליד הבריכה','in'],['green','פינת ישיבה בגינה','in'],
+  ['th_dining','פינת האוכל בפנטהאוז של TREE HOUSE','tree'],['th_living','הסלון בפנטהאוז של TREE HOUSE','tree'],['th_sofa','הסלון ופינת האוכל בפנטהאוז של TREE HOUSE','tree'],['th_roof','הגג של הפנטהאוז ב-TREE HOUSE','tree'],['th_roof2','הבריכה על הגג, TREE HOUSE','tree'],['th_garden','דירה ב-TREE HOUSE, מבט מהגינה','tree'],['th_chair','הסלון והמטבח בדירה ב-TREE HOUSE','tree'],['th_lamp','פינת הסלון בדירה ב-TREE HOUSE','tree']];
 let galF='all';
 let lbI=0;
 function lbShow(i){lbI=(i+GALLERY.length)%GALLERY.length;const g=GALLERY[lbI];const im=$('#lbImg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=A[g[0]];im.alt=g[1];$('#lbCap').textContent=g[1];$('#lbCount').textContent=(lbI+1)+' / '+GALLERY.length}
