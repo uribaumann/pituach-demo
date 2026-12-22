@@ -36,6 +36,19 @@ assert "/*__TEAM__*/[]" in src
 # Outside companies: only their role on the public site, the company names come from the private file.
 if not names:
     team += [{"id": i, "name": t, "title": t, "group": 1} for i, t in (("con", "קבלן מבצע"), ("sup", "פיקוח מטעם היזם"))]
+# The public site carries the real names only encrypted (AES-GCM). The key is in names.key, never committed, and travels only
+# in the presentation QR code, after the # of the address, so it is not sent to the server.
+vault, key_file = "null", root / "names.key"
+if web and private.exists() and key_file.exists():
+    import hashlib, hmac
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    key = base64.urlsafe_b64decode(key_file.read_text().strip() + "==")
+    data = json.dumps([{k: p[k] for k in ("id", "name", "title", "vacant", "group", "en") if k in p}
+                       for p in json.loads(private.read_text(encoding="utf-8"))], ensure_ascii=False).encode()
+    iv = hmac.new(key, data, hashlib.sha256).digest()[:12]
+    vault = json.dumps(base64.b64encode(iv + AESGCM(key).encrypt(iv, data, None)).decode())
+assert "/*__VAULT__*/null" in src
+src = src.replace("/*__VAULT__*/null", vault)
 src = src.replace("/*__TEAM__*/[]", json.dumps(team, ensure_ascii=False))
 en = root / "src" / "en.json"
 words = json.loads(en.read_text(encoding="utf-8")) if en.exists() else {}

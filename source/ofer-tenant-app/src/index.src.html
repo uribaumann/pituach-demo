@@ -1087,6 +1087,17 @@ let inboxF='all', newsImg=null;
 const DEPTS=[['ceo','הנהלה',['ceo']],['res','מגורים',['resvp','uri','pm'],'שיווק חיצוני',['mk1','mk2','mk3','mk4']],['eng','הנדסה',['engvp','arch','planco','con','sup']],['fin','כספים',['cfo','ctrl','books']],['law','משפטית',['legal'],'משרד עורכי דין חיצוני',['lx1','lx2','lx3']]];
 /* The team comes from the build: job titles on the public site, real names only in the private page (build.py --names). */
 const TEAM=/*__TEAM__*/[];
+/* The presentation QR code opens the site with #k=<key>: the key unlocks the encrypted names on this phone and shows the demo bar. */
+const VAULT=/*__VAULT__*/null;
+(async()=>{if(!VAULT||!window.crypto||!crypto.subtle)return;const m=/[#&]k=([\w-]{22})/.exec(location.hash);let k=m&&m[1];
+  if(!k)try{k=localStorage.getItem('pituach-names')}catch(e){}
+  if(!k)return;
+  try{const u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),d=u(VAULT);
+    const key=await crypto.subtle.importKey('raw',u(k+'=='),'AES-GCM',false,['decrypt']);
+    const t=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))));
+    TEAM.splice(0,TEAM.length,...t);t.forEach(p=>{if(p.en)EX[p.name]=p.en});
+    if(m){try{localStorage.setItem('pituach-names',k)}catch(e){}S.demo=true;save();history.replaceState(null,'',location.pathname+location.search)}
+    applyDemo();renderDev()}catch(e){try{localStorage.removeItem('pituach-names')}catch(x){}}})();
 const TM=id=>TEAM.find(p=>p.id===id);
 /* Who handles an inquiry: changes, faults and specification questions go to engineering, payments to finance, contract to legal, the rest to residential. */
 function deptOf(t){if(t.type==='change'||t.type==='ticket'||t.kind==='design')return 'eng';if(t.kind==='special'){if(t.t.includes('תשלומים'))return 'fin';if(t.t.includes('החוזה'))return 'law';if(t.t.includes('הדירה והמפרט'))return 'eng'}return 'res'}
