@@ -713,7 +713,7 @@ const DEFAULT={
     {who:'דנה, דירה 17',text:'מישהו מכיר הובלות טובות? מתכננים להיכנס בסוף החודש.',time:'לפני 3 ימים'},
   ],
   chat:[],survey:null,
-  requests:[],parcel:true,news:[],role:'res',rid:'noa',store:{},a11y:{z:0},lang:'he',scope:'pilot',devRole:'admin',pending:[],thread:[],msgs:[],proj:{stage:0},devTab:'over',
+  requests:[],parcel:true,news:[],role:'res',rid:'noa',store:{},a11y:{z:0},lang:'he',scope:'pilot',devRole:'admin',pending:[],thread:[],msgs:[],proj:{stage:2,next:true,v:2},devTab:'over',
 };
 let S;
 try{S=Object.assign(structuredClone(DEFAULT),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEFAULT)}
@@ -746,11 +746,13 @@ const PAYMENTS=[
   {id:'p6',name:'יתרה במסירה',pct:20,due:'2029-06-01'},
 ];
 let NOW_STAGE='';const DELIVERY='2029';
-function syncProj(){NOW_STAGE=MILESTONES[S.proj.stage].t}
+/* next: the stage before it is finished and this one has not been reported as started yet. */
+function syncProj(){if(S.proj.v!==2)S.proj=structuredClone(DEFAULT.proj);NOW_STAGE=MILESTONES[S.proj.stage].t}
 const msBar=()=>`<div class="ms">${MILESTONES.map((m,i)=>`<i class="${i<S.proj.stage?'done':i===S.proj.stage?'now':''}"></i>`).join('')}</div>`;
 const stageOf=()=>`שלב ${S.proj.stage+1} מתוך ${MILESTONES.length}`;
 const MILESTONES=[
-  {t:'חפירה ודיפון',d:'בביצוע'},
+  {t:'חפירה ודיפון',d:'2026'},
+  {t:'היתר בנייה',d:'2026',done:'התקבל'},
   {t:'יסודות ומרתפים',d:'צפוי · 2027'},
   {t:'שלד הבניין',d:'צפוי · 2027'},
   {t:'מעטפת וחזיתות',d:'צפוי · 2028'},
@@ -758,11 +760,14 @@ const MILESTONES=[
   {t:'פיתוח, לובי ומסירה',d:'צפוי · 2029'},
 ];
 const PHOTOS=[
+  {cap:'התקבל היתר בנייה',date:'16 בדצמבר 2026',nophoto:true},
+  {cap:'החפירה והדיפון הושלמו',date:'16 בדצמבר 2026',nophoto:true},
   {cap:'עבודות החפירה והדיפון, מבט מלמעלה',date:'אוגוסט 2026',img:'site'},
   {cap:'התקדמות החפירה בצד הצפוני',date:'10 בנובמבר 2026'},
   {cap:'השלמת קירות הדיפון בצד המערבי',date:'27 באוקטובר 2026'},
   {cap:'הצבת עגורן שני באתר',date:'14 באוקטובר 2026'},
 ];
+const SITE_PHOTO=PHOTOS.find(p=>p.img);
 const RES=[
   {id:'noa',name:'נועה',apt:'THE SOUTH WEST APT',floor:5,sqm:140,out:'מרפסת 27 מ״ר',beds:'3 + ממ״ד',dir:'דרום־מערב, לים',plan:'plan_sw',co:'איתי',price:9650000,hero:{build:'tower_hero',handover:'sea_sunset',after:'dusk'},gal:['sofa','dining','terrace','dusk','shelf','sea_welcome'],unit:18},
   {id:'yonatan',name:'יונתן',apt:'THE SEAGAL',sub:'PENTHOUSE',floor:12,sqm:370,out:'מרפסות 125 מ״ר',beds:'4 + חדר עבודה',dir:'קומה מלאה, 360° לים ולעיר',plan:'plan_seagal',co:'שירה',price:41000000,hero:{build:'ph_day',handover:'terrace',after:'dusk'},gal:['terrace','dusk','dining','sofa','sea_sunset','ph_day'],unit:46},
@@ -815,7 +820,7 @@ const STEPS=['התקבל','הועבר לקבלן','בטיפול','טופל'];
 const NOTIFS=()=>{
   const n=[...S.msgs.map(x=>({id:'m'+x.id,kind:'personal',t:esc(x.t),d:'הודעה אישית מ'+HOST.name})),...S.news.map(x=>({id:'u'+x.id,kind:x.kind,t:esc(x.t),d:'עכשיו'})),
     {id:'n1',kind:'critical',t:'תזכורת: התשלום הבא ב-1 במרץ',d:'לפני שעה'},
-    {id:'n2',kind:'construction',t:'עדכון מהאתר: התקדמות עבודות החפירה',d:'לפני 4 ימים'},
+    {id:'n2',kind:'construction',t:'התקבל היתר בנייה, והחפירה והדיפון הושלמו',d:'16 בדצמבר 2026'},
     {id:'n3',kind:'community',t:'אסיפת דיירים ביום ראשון',d:'לפני יומיים'},
     {id:'n4',kind:'marketing',t:'חדש בתיק הדירה: תעודות האחריות של המטבח',d:'לפני שבוע'},
   ];
@@ -863,7 +868,7 @@ setInterval(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||docum
 function renderHome(){
   const r=cur(), np=nextPayment(), st=S.stage, quote=S.changes.find(c=>c.status==='quote'), openT=S.tickets.filter(t=>t.step<3).length;
   const msg={build:'הבית שלך נבנה, על קו הים של הרצליה פיתוח.',handover:S.appt?`פגישת המסירה שלך: ${esc(S.appt)}`:'הבית מוכן. נשאר רק לבחור מתי לקבל את המפתח.',after:'ברוכים הבאים הביתה.'}[st];
-  const stat=st==='build'?`<div style="margin-top:16px"><div class="stagenum">שלב הבנייה הנוכחי</div><div class="stagebig">${NOW_STAGE}</div></div>`:'';
+  const stat=st==='build'&&S.proj.next?`<div style="margin-top:16px"><div class="stagenum">עדכון אחרון</div><div class="stagebig" style="font-size:26px;line-height:1.35"><div>התקבל היתר בנייה</div><div>החפירה והדיפון הושלמו</div></div></div>`:st==='build'?`<div style="margin-top:16px"><div class="stagenum">שלב הבנייה הנוכחי</div><div class="stagebig">${NOW_STAGE}</div></div>`:'';
   let next;
   if(st==='build'&&quote)next=['הצעת מחיר ממתינה לאישורך',esc(quote.title)+' · '+nis(quote.price),'לאישור',`data-sign="${quote.id}"`];
   else if(st==='build'&&np)next=['התשלום הבא',fmtDate(np.due)+' · '+nis(np.total),'לתשלום','data-goto="money"'];
@@ -880,18 +885,18 @@ function renderHome(){
     ${personCard()}
     <h3 class="sub">הודעות</h3>
     <div class="card">${NOTIFS().slice(0,2).map(n=>`<div class="list-item"><div class="grow"><b style="font-size:14.5px">${n.t}</b><div class="small mut">${n.d}</div></div>${n.kind==='critical'?'':n.kind==='personal'?'<span class="chip">אישי</span>':''}</div>`).join('')}</div>
-    ${st==='build'?`<h3 class="sub">מהאתר</h3><button class="full" data-goto="apt:progress" style="display:block;width:100%"><img src="${A.site}" alt="${PHOTOS[0].cap}"></button><p class="cap">${PHOTOS[0].cap} · ${PHOTOS[0].date}</p>`:''}
+    ${st==='build'?`<h3 class="sub">מהאתר</h3><button class="full" data-goto="apt:progress" style="display:block;width:100%"><img src="${A.site}" alt="${SITE_PHOTO.cap}"></button><p class="cap">${SITE_PHOTO.cap} · ${SITE_PHOTO.date}</p>`:''}
     <div class="rows">${rowlink("open:about","pin","על הפרויקט","המיקום, הבניינים וההדמיות")}</div>`;
 }
 
 /* ---------- render: apartment ---------- */
 function renderProgress(){
   $('#p-progress').innerHTML=`
-    <div class="row between" style="align-items:flex-end"><div><div class="kicker">השלב הנוכחי</div><div class="stagebig" style="font-size:26px;margin-top:4px">${NOW_STAGE}</div></div><span class="chip ok">לפי לוח הזמנים</span></div>
+    <div class="row between" style="align-items:flex-end"><div><div class="kicker">${S.proj.next?'השלב הבא':'השלב הנוכחי'}</div><div class="stagebig" style="font-size:26px;margin-top:4px">${NOW_STAGE}</div></div><span class="chip ok">לפי לוח הזמנים</span></div>
     <h3 class="sub">עדכונים מהאתר</h3>
     <div class="hscroll">${[...S.news.filter(x=>x.kind==='construction').map(x=>({cap:x.t,date:'עכשיו',src:x.img,nophoto:!x.img})),...PHOTOS].map(p=>`<div>${p.src||p.img?`<div class="upd ph"><img src="${p.src||A[p.img]}" alt="${esc(p.cap)}"></div>`:`<div class="upd"><img src="${A.bird}" alt=""></div>`}<b style="font-size:14.5px">${esc(p.cap)}</b><div class="small mut">${p.date}${p.src||p.img?' · צילום מהאתר':p.nophoto?'':' · כאן יופיעו תמונות ווידאו מהאתר'}</div></div>`).join('')}</div>
     <h3 class="sub">אבני דרך</h3>
-    <div class="tl">${MILESTONES.map((m,i)=>`<div class="tl-item ${i===S.proj.stage?'now':i<S.proj.stage?'done':''}"><b>${m.t}</b><div class="small mut">${i===S.proj.stage?'בביצוע':i<S.proj.stage?'הושלם':m.d}</div></div>`).join('')}</div>
+    <div class="tl">${MILESTONES.map((m,i)=>`<div class="tl-item ${i===S.proj.stage?'now':i<S.proj.stage?'done':''}"><b>${m.t}</b><div class="small mut">${i===S.proj.stage?(S.proj.next?'השלב הבא':'בביצוע'):i<S.proj.stage?(m.done||'הושלם'):m.d}</div></div>`).join('')}</div>
     <div style="margin-top:10px"><span class="ltag">דורש אישור משפטי לפני העלייה לאוויר</span> <span class="small mut">הצגת שנים משוערות</span></div>
     <p class="small mut" style="margin-top:22px">מועדים עתידיים הם הערכה בלבד.</p>`;
 }
@@ -1150,7 +1155,7 @@ function devAct(a){
   else if(act==='remind'){const np=nextPayment(id);sendMsg(id,'תזכורת: '+np.name+' ב-'+fmtDate(np.due)+', בסך '+nis(np.total)+'.');toast('תזכורת נשלחה ל'+r.name)}
   else if(act==='rstage'){if(id===S.rid){closeSheet();setStage(arg)}else{o.stage=arg;save();renderAll();resSheet(id)}toast(r.name+': '+stageName(arg))}
   else if(act==='enter'){closeSheet();switchRes(id);if(S.scope==='pilot')S.stage='build';S.role='res';setStage(S.stage);go('home');applyRole();toast('מחוברים כ'+cur().name)}
-  else if(act==='pstage'){S.proj.stage=+id;keep();toast('השלב הנוכחי: '+MILESTONES[+id].t)}
+  else if(act==='pstage'){S.proj.stage=+id;S.proj.next=false;keep();toast('השלב הנוכחי: '+MILESTONES[+id].t)}
   else if(act==='delnews'){S.news=S.news.filter(n=>String(n.id)!==id);keep()}
   else if(act==='broadcast'){openSheet(`<h3>הודעה לכל הדיירים</h3><textarea class="input" id="bc" placeholder="למשל: ביום חמישי ייערך סיור דיירים באתר"></textarea><button class="btn gold block" style="margin-top:14px" id="bcSend">שליחה ל-${RES.length} דיירים</button>`,sh=>{$('#bcSend',sh).onclick=()=>{const t=$('#bc',sh).value.trim();if(!t){need($('#bc',sh));return}RES.forEach(x=>sendMsg(x.id,t));closeSheet();toast('ההודעה נשלחה לכל הדיירים')}})}
 }

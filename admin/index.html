@@ -391,9 +391,9 @@ function seed(){
   v:4,residents:structuredClone(RES0),docs,
   index:{base:104.6,cur:108.3,month:'אוקטובר 2026'},
   schedule:[{id:'p1',name:'מקדמה בחתימה',pct:10,due:'2026-02-15',fixed:true},{id:'p2',name:'תשלום שני',pct:15,due:'2026-09-01',fixed:true},{id:'p3',name:'סיום חפירה ודיפון',pct:15,due:'2027-03-01'},{id:'p4',name:'סיום שלד',pct:20,due:'2027-12-01'},{id:'p5',name:'גמרים ומערכות',pct:20,due:'2028-10-01'},{id:'p6',name:'יתרה במסירה',pct:20,due:'2029-06-01'}],
-  milestones:[{t:'חפירה ודיפון',d:'2026'},{t:'יסודות ומרתפים',d:'2027'},{t:'שלד הבניין',d:'2027'},{t:'מעטפת וחזיתות',d:'2028'},{t:'גמרים, מטבחים ומערכות',d:'2028'},{t:'פיתוח, לובי ומסירה',d:'2029'}],stage:0,delivery:'2029',
+  milestones:[{t:'חפירה ודיפון',d:'2026'},{t:'היתר בנייה',d:'2026',done:'התקבל'},{t:'יסודות ומרתפים',d:'2027'},{t:'שלד הבניין',d:'2027'},{t:'מעטפת וחזיתות',d:'2028'},{t:'גמרים, מטבחים ומערכות',d:'2028'},{t:'פיתוח, לובי ומסירה',d:'2029'}],stage:2,stageNext:true,msV:2,delivery:'2029',
   photos:[{id:'ph1',cap:'עבודות החפירה והדיפון, מבט מלמעלה',date:'2026-08-20',src:'a:site'}],
-  updates:[{id:'u1',title:'השלמת קירות הדיפון בצד המערבי',text:'צוותי הקבלן השלימו את קירות הדיפון בצד המערבי של המגרש. השלב הבא: המשך החפירה בצד הצפוני.',img:'a:site',date:'2026-10-27',status:'pub'}],
+  updates:[{id:'u2',title:'התקבל היתר בנייה, והחפירה והדיפון הושלמו',text:'לפרויקט התקבל היתר בנייה, ועבודות החפירה והדיפון הושלמו. נמשיך לעדכן, צעד אחר צעד.',img:'',date:'2026-12-16',status:'pub'},{id:'u1',title:'השלמת קירות הדיפון בצד המערבי',text:'צוותי הקבלן השלימו את קירות הדיפון בצד המערבי של המגרש. השלב הבא: המשך החפירה בצד הצפוני.',img:'a:site',date:'2026-10-27',status:'pub'}],
   requests:[
    {id:'q1',res:'maya',kind:'special',opt:'אחר',detail:'אנחנו מעוניינים לרכוש מחסן נוסף בקומת החניון. יש עוד מחסנים פנויים, ומה המחיר?',when:'',time:'',status:'new',date:'2026-11-20'},
    {id:'q2',res:'noa',kind:'supplier',opt:'אלומיניום ודלתות',detail:'פגישה לבחירת גוון מסגרות האלומיניום ודלת הכניסה.',when:'2027-01-20',time:'09:30',status:'new',date:'2026-11-24'},
@@ -425,7 +425,7 @@ function seed(){
    {id:'t2',res:'noa',cat:'דלתות וחלונות',desc:'תריס בחדר השינה נתקע באמצע',urgency:'רגילה',step:1,date:'2026-11-10',contractor:'הקבלן הראשי'}],
   threads:{noa:[],yonatan:[],maya:[],daniel:[],tamar:[]},
   unread:{},
-  broadcasts:[{id:'b2',title:'נפתחו הפגישות באולמות התצוגה',text:'אפשר לתאם פגישה עם ספקי המטבחים, הכלים הסניטריים והריצוף דרך האפליקציה, בלשונית השירות.',cat:'construction',to:'all',date:'2026-10-15',status:'sent'},{id:'b1',title:'עדכון חודשי מהאתר · נובמבר',text:'השלמנו את קירות הדיפון בצד המערבי. עבודות החפירה בצד הצפוני נמשכות לפי התוכנית.',cat:'construction',to:'all',date:'2026-11-01',status:'sent'}],
+  broadcasts:[{id:'b2',title:'נפתחו הפגישות באולמות התצוגה',text:'אפשר לתאם פגישה עם ספקי המטבחים, הכלים הסניטריים והריצוף דרך האפליקציה, בלשונית השירות.',cat:'construction',to:'all',date:'2026-10-15',status:'sent'},{id:'b1',title:'עדכון חודשי מהאתר · נובמבר',text:'השלמנו את קירות הדיפון בצד המערבי. עבודות החפירה בצד הצפוני נמשכות לפי התוכנית.',cat:'construction',to:'all',date:'2026-11-01',status:'sent'},{id:'b3',title:'חג חנוכה שמח ושנה אזרחית טובה',text:'שני עדכונים משמחים: התקבל היתר בנייה, ועבודות החפירה והדיפון הושלמו. נמשיך לעדכן, צעד אחר צעד.',cat:'construction',to:'all',date:'2026-12-16',status:'sent'}],
   gallery:GAL0.map(([k,c,g])=>({id:k,src:'a:'+k,cap:c,cat:g})),hero:HERO0.slice(),
   suppliers:[
    {id:'s1',cat:'מטבחים',name:'[ספק מטבחים]',contact:'נציג אולם התצוגה',phone:'03-0000001',address:'אולם תצוגה, הרצליה פיתוח',notes:'פגישה של כשעה וחצי, מומלץ להגיע עם התוכנית'},
@@ -656,6 +656,7 @@ function invState(r){const v=r.invite||{st:'none'};if(v.st==='joined'){const n=d
 const CFG={"box":"residents@company.example","me":"name@company.example"};
 const KEY='pituach-admin-v1';
 let ST=LS.get(KEY);if(!ST||ST.v!==4)ST=seed();ST.reminders=ST.reminders||[];ST.remLead=ST.remLead||14;ST.phase2=!!ST.phase2;ST.docs.forEach(d=>{if(CAT_OLD[d.cat])d.cat=CAT_OLD[d.cat]});ST.mail=ST.mail||{box:CFG.box||'',me:CFG.me||''};if(ST.skipLogin===undefined)ST.skipLogin=true;
+if(ST.msV!==2){const s0=seed();ST.msV=2;ST.milestones=s0.milestones;ST.stage=s0.stage;ST.stageNext=true;for(const [k,id] of [['updates','u2'],['broadcasts','b3']])if(!ST[k].some(x=>x.id===id))ST[k].push(s0[k].find(x=>x.id===id));LS.set(KEY,ST)}
 if(ST.galV!==4){ST.galV=4;if(ST.hero.join()==='tower_hero,sea_sunset,tower_sunset,aerial,lobby_desk')ST.hero=HERO0.slice();const gone=g=>g.src.startsWith('a:')&&!A0[g.src.slice(2)];const bad=ST.gallery.filter(gone).map(g=>g.id);ST.gallery=ST.gallery.filter(g=>!gone(g)&&!(g.src.startsWith('a:')&&SAME.includes(g.id)&&!ST.hero.includes(g.id)));ST.hero=ST.hero.filter(h=>!bad.includes(h));GAL0.filter(x=>x[2]==='tree'&&!ST.gallery.some(g=>g.id===x[0])).forEach(([k,c,g])=>ST.gallery.push({id:k,src:'a:'+k,cap:c,cat:g}));LS.set(KEY,ST)}
 if(ST.host.role==='מנהל קשרי הדיירים שלך')ST.host.role='אחראי קשרי דיירים';ST.residents.forEach(r=>{if(!r.invite)r.invite=structuredClone(INV0[r.id]||{st:'none'})});
 const save=()=>LS.set(KEY,ST);
@@ -841,7 +842,7 @@ VIEWS.overview=()=>{
   <a class="tile" href="#${tasks[0]?.h||'overview'}"><span class="k">ממתינים לטיפול</span><span class="v num">${tasks.length}</span><span class="s">${canApproveRem()?'תזכורות תשלום לאישור':'בקשות, שינויים, ליקויים והודעות'}</span></a>
   <a class="tile" href="#residents"><span class="k">הצטרפו לאפליקציה</span><span class="v num" dir="rtl"><bdi>${ST.residents.filter(r=>(r.invite||{}).st==='joined').length}</bdi> מתוך <bdi>${ST.residents.length}</bdi></span><span class="s">${(()=>{const w=ST.residents.filter(r=>(r.invite||{}).st!=='joined').length,i=ST.residents.filter(r=>invState(r).k==='idle').length;return [w?`${w} עוד לא הצטרפו`:'כולם הצטרפו',i?`${i} לא נכנסו חודש`:''].filter(Boolean).join(' · ')})()}</span></a>
   <a class="tile" href="#payments"><span class="k">תשלומים ב-4 החודשים הקרובים</span><span class="v num">${soon.length}</span><span class="s num">${nis(soon.reduce((a,x)=>a+x.p.total,0))} כולל הצמדה</span></a>
-  <a class="tile" href="#construction"><span class="k">שלב הבנייה הנוכחי</span><span class="v" style="font-size:1.5em;padding:6px 0 4px">${esc(ST.milestones[ST.stage].t)}</span></a>
+  <a class="tile" href="#construction"><span class="k">${ST.stageNext?'שלב הבנייה הבא':'שלב הבנייה הנוכחי'}</span><span class="v" style="font-size:1.5em;padding:6px 0 4px">${esc(ST.milestones[ST.stage].t)}</span></a>
  </div>
  <div class="cols">
   <section class="panel" aria-labelledby="h-t"><div class="ph2"><h2 id="h-t">מה מחכה לך</h2></div>
@@ -1038,7 +1039,7 @@ VIEWS.suppliers=()=>pageHead('SUPPLIERS','ספקים','הספקים שהדייר
 /* ---- construction ---- */
 VIEWS.construction=()=>pageHead('CONSTRUCTION','שלבי בנייה ועדכונים',`הדיירים רואים שלבים ולא אחוזים. עדכון שמזכיר מועד, מסירה או אכלוס ממתין לאישור ${esc(P('resvp').name)}, ${esc(P('resvp').title)}, לפני שהוא יוצא.`,`<button class="btn" data-act="photo">${I('image')}צילום מהאתר</button><button class="btn pri" data-act="newUpdate">${I('plus')}עדכון חדש</button>`)+
  `<div class="cols"><section class="panel" aria-labelledby="h-ms"><div class="ph2"><h2 id="h-ms">אבני הדרך</h2><label class="row small mut" style="gap:8px">שנת מסירה משוערת<input type="text" id="deliv" value="${esc(ST.delivery)}" style="width:90px;min-height:34px;padding:4px 10px"></label></div>
-  <fieldset style="border:0;padding:0;margin:0"><legend class="sr">השלב הנוכחי</legend><div class="ms">${ST.milestones.map((m,i)=>`<div class="m ${i<ST.stage?'done':i===ST.stage?'now':''}"><span class="dot">${i<ST.stage?I('check'):''}</span><div><b style="font-weight:500">${esc(m.t)}</b><div class="small mut">${i<ST.stage?'הושלם':i===ST.stage?'בביצוע עכשיו':'צפוי · '+esc(m.d)}</div></div>
+  <fieldset style="border:0;padding:0;margin:0"><legend class="sr">השלב הנוכחי</legend><div class="ms">${ST.milestones.map((m,i)=>`<div class="m ${i<ST.stage?'done':i===ST.stage?'now':''}"><span class="dot">${i<ST.stage?I('check'):''}</span><div><b style="font-weight:500">${esc(m.t)}</b><div class="small mut">${i<ST.stage?(m.done||'הושלם'):i===ST.stage?(ST.stageNext?'השלב הבא':'בביצוע עכשיו'):'צפוי · '+esc(m.d)}</div></div>
   <label class="check"><input type="radio" name="stage" value="${i}" ${i===ST.stage?'checked':''}> השלב הנוכחי</label></div>`).join('')}</div></fieldset>
   <p class="small mut" style="margin-top:8px">שינוי השלב מעדכן את מסך הבית של כל הדיירים ושולח להם התראה.</p></section>
  <section class="panel" aria-labelledby="h-ph"><div class="ph2"><h2 id="h-ph">צילומים מהאתר</h2><button class="btn sm" data-act="photo">${I('upload')}הוספה</button></div><div class="gal" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
@@ -1276,7 +1277,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.gk){ST.gallery.find(g=>g.id===t.dataset.gk).cat=t.value;save();toast('הקטגוריה עודכנה')}
  if(t.dataset.gcap){const g=ST.gallery.find(x=>x.id===t.dataset.gcap);g.cap=t.value.trim();log('עדכון כיתוב: '+g.cap);save();toast('הכיתוב נשמר')}
  if(t.id==='dcat'){ui.dcat=t.value;render()}if(t.id==='dres'){ui.dres=t.value;render()}
- if(t.name==='stage'){ST.stage=+t.value;log('עדכון שלב הבנייה: '+ST.milestones[ST.stage].t);save();toast('השלב עודכן אצל כל הדיירים: '+ST.milestones[ST.stage].t);render();$(`input[name=stage][value="${ST.stage}"]`).focus()}
+ if(t.name==='stage'){ST.stage=+t.value;ST.stageNext=false;log('עדכון שלב הבנייה: '+ST.milestones[ST.stage].t);save();toast('השלב עודכן אצל כל הדיירים: '+ST.milestones[ST.stage].t);render();$(`input[name=stage][value="${ST.stage}"]`).focus()}
  if(t.id==='vpRule'){ST.vpRule=t.checked;log('כלל אישור עדכונים: '+(t.checked?'פעיל':'כבוי'));save();toast(t.checked?'הכלל פעיל':'הכלל כובה')}
  if(t.id==='phase2'){ST.phase2=t.checked;log('מודולי שלב המסירה: '+(t.checked?'פעילים':'כבויים'));save();render();toast(t.checked?'ליקויים ומדריך הדירה נוספו לתפריט':'הוסרו מהתפריט')}
  if(t.id==='needLogin'){ST.skipLogin=!t.checked;log(t.checked?'הופעלה כניסה עם סיסמה':'הכניסה עם סיסמה כובתה זמנית');save();toast(t.checked?'מעכשיו נדרשת כניסה עם דוא״ל וסיסמה':'מרכז הניהול ייפתח בלי מסך כניסה');render()}
