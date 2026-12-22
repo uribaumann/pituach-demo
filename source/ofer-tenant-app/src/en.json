@@ -377,6 +377,12 @@
 "צריך למלא את השדה המסומן": "Please fill in the highlighted field"
 },
 "f": {
+"אישור רשימת הספקים לפגישות עם הדיירים": "Approve the supplier list for resident meetings",
+"שיחת עדכון עם הדיירים": "Update call with residents",
+"על השלב הנוכחי: ": "On the current stage: ",
+"צילום עדכני מהאתר": "New photo from the site",
+"התמונה האחרונה באפליקציה מאוגוסט": "The latest photo in the app is from August",
+
 "משימות": "tasks",
 "נותר לגבות ": "Left to collect: ",
 "השלב הסתיים, התשלום רשום ל-": "The stage has ended; payment is listed for ",
