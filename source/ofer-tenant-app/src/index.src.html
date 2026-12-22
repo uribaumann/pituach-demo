@@ -160,7 +160,19 @@ canvas.sign{width:100%;height:150px;background:var(--paper);border:1px dashed #2
 .bldg img{width:100%;height:100%;object-fit:cover;display:block}
 .bldg figcaption{position:absolute;inset:auto 0 0 0;padding:28px 18px 14px;background:linear-gradient(#0000,#1f1e1bb3);color:#fff;text-align:right}
 .bldg figcaption .latin{color:#ffffffcc;text-align:right;display:block}.bldg figcaption b{font-family:'Jost','Heebo',Arial,sans-serif;font-weight:300;font-size:22px;letter-spacing:4px}
-@media (max-width:899px){.phone nav.tabs:not(.devnav){position:fixed;left:0;right:0;bottom:0;z-index:18;background:#fff!important;backdrop-filter:none}}
+:root{--pill:0px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+/* Phones: the frame is exactly one screen tall and only main scrolls. Everything that opens on top is fixed to the screen.
+   --pill is room for the round buttons the Claude app floats over the page. */
+@media (max-width:899px){
+html,body{background:var(--sand);overflow:hidden}
+.phone .sheet:focus{outline:0}
+.stage{height:100%;min-height:0;padding-top:var(--pill)}
+.phone nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:18;background:#fff!important;backdrop-filter:none}
+.phone .lb,.phone .sheet-wrap,.phone .splash,.phone .toast,.phone .install{position:fixed}
+.phone .sheet{max-height:min(92%,calc(100% - var(--st) - var(--pill) - 14px));padding-bottom:calc(30px + var(--sb))}
+.phone .lb-top{padding-top:calc(max(16px,var(--st)) + var(--pill))}
+.phone .toast{bottom:calc(84px + var(--sb))}
+}
 /* Typefaces of the residents' greeting card: Cormorant Garamond for headings, Jost for text. Neither has Hebrew letters, so Hebrew falls to Frank Ruhl Libre and Heebo. */
 .greet,.stagebig{font-family:var(--serif)!important;font-weight:300!important;letter-spacing:0;font-synthesis:none}[dir=ltr] .greet{font-style:italic;font-weight:400!important;font-size:46px}[dir=ltr] .stagebig{font-weight:400!important}
 .hero-full .welc,.welc{font-family:var(--lat)!important;font-style:italic!important;font-weight:400!important;font-size:22px!important;letter-spacing:.3px!important;line-height:1.3}
@@ -332,7 +344,7 @@ button:active{transform:scale(.97)}
 .full{margin:0}.full img{border-radius:18px}
 .gal{gap:8px}.gal img,.gal.full img{border-radius:14px;cursor:zoom-in}
 .plan{border-radius:18px;border:0;box-shadow:var(--sh)}
-.input{border-radius:14px;padding:14px 16px;font-weight:400}
+.input{border-radius:14px;padding:14px 16px;font-weight:400;font-size:16px}
 .sheet{border-radius:28px 28px 0 0;padding:12px 22px 30px}
 .toast{border-radius:16px}
 .kpis{border:0;gap:10px}
@@ -366,6 +378,9 @@ nav.tabs.devnav{display:none}
 .thumb{width:100%;max-height:170px;object-fit:cover;border-radius:14px;margin-top:10px;display:none}
 .link{color:var(--gold-d);text-decoration:underline;text-underline-offset:4px;font-size:14px}
 /* lightbox */
+@media (pointer:coarse){main button,.sheet button{position:relative}
+main button:is(.back,.link,.allok,.small,.switch,.btn)::before,main p button::before,.sheet button:is(.link,.switch,.small,.btn)::before{content:"";position:absolute;inset:50% 0 auto;height:max(100%,44px);transform:translateY(-50%)}
+.sheet .sheet-x{position:sticky}}
 .lb{position:absolute;inset:0;z-index:80;background:#151412f2;display:none;flex-direction:column;color:#fff;touch-action:pan-y}
 .lb.on{display:flex;animation:fade .25s ease}
 .lb-top{display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top)) 18px 10px;font-size:13px;letter-spacing:1px}
@@ -660,12 +675,12 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--paper);border-rad
       <button data-dvtab="proj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>פרויקט</button>
     </nav>
     <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="גלריית הדמיות">
-      <div class="lb-top"><button id="lbClose" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="lbCount"></span></div>
+      <div class="lb-top"><button id="lbClose" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span id="lbCount" dir="ltr"></span></div>
       <div class="lb-img"><img id="lbImg" alt=""></div>
       <div class="lb-bot"><span id="lbCap"></span><div class="lb-nav"><button id="lbPrev" aria-label="הקודמת"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><button id="lbNext" aria-label="הבאה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
     </div>
 
-    <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+    <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
     <div class="toast" id="toast" role="status"></div>
   </div>
 </div>
@@ -878,7 +893,7 @@ document.addEventListener('click',e=>{const n=e.target.closest('[data-hsnav]');i
  document.addEventListener('click',e=>{if(e.target.closest('.hs-track.drag'))e.preventDefault()},true)})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!b)return;const t=b.closest('.hs').querySelector('.hs-track');t._u=Date.now();hsGo(t,+b.dataset.hs)});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('hs-track')||!/Arrow(Left|Right)/.test(e.key))return;e.preventDefault();const i=Math.round(Math.abs(t.scrollLeft)/t.clientWidth),rtl=getComputedStyle(t).direction==='rtl';hsGo(t,i+((e.key==='ArrowLeft')===rtl?1:-1))});
-setInterval(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)return;const t=document.querySelector('#s-home.on .hs-track, #s-home:not([hidden]) .hs-track');if(!t||!t.offsetParent||Date.now()-(t._u||0)<9000)return;const i=Math.round(Math.abs(t.scrollLeft)/t.clientWidth);t._auto=1;hsGo(t,i+1)},6500);
+setInterval(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)return;const t=document.querySelector('#s-home.on .hs-track, #s-home:not([hidden]) .hs-track');if(!t||!t.offsetParent||document.querySelector('.sheet-wrap.on,.lb.on')||Date.now()-(t._u||0)<9000)return;const i=Math.round(Math.abs(t.scrollLeft)/t.clientWidth);t._auto=1;hsGo(t,i+1)},6500);
 function renderHome(){
   const r=cur(), np=nextPayment(), st=S.stage, quote=S.changes.find(c=>c.status==='quote'), openT=S.tickets.filter(t=>t.step<3).length;
   const msg={build:'הבית שלך נבנה, על קו הים של הרצליה פיתוח.',handover:S.appt?`פגישת המסירה שלך: ${esc(S.appt)}`:'הבית מוכן. נשאר רק לבחור מתי לקבל את המפתח.',after:'ברוכים הבאים הביתה.'}[st];
@@ -1210,7 +1225,7 @@ function openSheet(html,after){
   $('#sheetWrap').classList.add('on');
   $('#sheet').onclick=null;
   after&&after($('#sheet'));
-  const f=$('#sheet').querySelector('input:not([type=file]),textarea,button:not(.sheet-x)');f&&setTimeout(()=>f.focus(),50);
+  const f=$('#sheet').querySelector('input:not([type=file]),textarea,button:not(.sheet-x)');$('#sheet').scrollTop=0;const to=matchMedia('(pointer:coarse)').matches?$('#sheet'):f;to&&setTimeout(()=>to.focus({preventScroll:true}),50);
 }
 function closeSheet(){$('#sheetWrap').classList.remove('on')}
 $('#sheetWrap').addEventListener('click',e=>{if(e.target.id==='sheetWrap')closeSheet()});
@@ -1521,11 +1536,11 @@ const SAME=['sea_sunset','tower_sunset','exterior','pool','th_sofa','th_roof2','
 const GALLERY=PICS.filter(g=>!SAME.includes(g[0]));
 let galF='all';
 let lbI=0,lbL=GALLERY;
-function lbShow(i){lbI=(i+lbL.length)%lbL.length;const g=lbL[lbI];const im=$('#lbImg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=A[g[0]];im.alt=g[1];$('#lbCap').textContent=g[1];$('#lbCount').textContent=(lbI+1)+' / '+lbL.length}
+function lbShow(i){lbI=(i+lbL.length)%lbL.length;const g=lbL[lbI];const im=$('#lbImg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=A[g[0]];im.alt=g[1];$('#lbCap').textContent=g[1];$('#lbCount').textContent=lbL.length>1?(lbI+1)+' / '+lbL.length:'';$('.lb-nav').style.visibility=lbL.length>1?'':'hidden';[1,-1].forEach(d=>{new Image().src=A[lbL[(lbI+d+lbL.length)%lbL.length][0]]})}
 function lbOpen(key){let i=GALLERY.findIndex(g=>g[0]===key);lbL=GALLERY;if(i<0){lbL=[PICS.find(g=>g[0]===key)||[key,'','']];i=0}lbShow(i);$('#lb').classList.add('on');$('#lbClose').focus()}
 function lbClose(){$('#lb').classList.remove('on')}
 $('#lbClose').onclick=lbClose;$('#lbPrev').onclick=()=>lbShow(lbI-1);$('#lbNext').onclick=()=>lbShow(lbI+1);
-{let x0=null;const el=$('#lb');el.addEventListener('pointerdown',e=>x0=e.clientX);el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>45)lbShow(lbI+(dx<0?1:-1))})}
+{let x0=null;const el=$('#lb');el.addEventListener('pointerdown',e=>x0=e.clientX);el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)<8&&e.target.classList.contains('lb-img')){setTimeout(lbClose,0);return}if(Math.abs(dx)>45&&lbL.length>1)lbShow(lbI+(dx<0?1:-1))})}
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lbShow(lbI+1);if(e.key==='ArrowLeft')lbShow(lbI-1)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('img[data-g]')){e.preventDefault();lbOpen(e.target.dataset.g)}});
 const galImg=(k,cls='')=>`<img class="${cls}" data-g="${k}" src="${A[k]}" alt="${(PICS.find(g=>g[0]===k)||[0,'הדמיה'])[1]}" tabindex="0" role="button" loading="lazy">`;
@@ -1642,6 +1657,7 @@ const LEGAL_EN={
   <p class="small mut">Last updated: November 2026</p>`]};
 const legalSheet=k=>openSheet(`<h3>${(LANG==='en'?LEGAL_EN:LEGAL)[k][0]}</h3>${DRAFT}<div class="legal">${(LANG==='en'?LEGAL_EN:LEGAL)[k][1]}</div><button class="btn block" id="legalBack" style="margin-top:18px">סגירה</button>`,sh=>{$('#legalBack',sh).onclick=()=>{closeSheet()}});
 /* demo bar only when asked for (claude.ai preview, ?demo, or the switch in settings) */
+(()=>{const fit=()=>{let fr=true;try{fr=window.top!==window.self}catch(e){}const st=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0;document.documentElement.style.setProperty('--pill',fr&&innerWidth<900&&st>20?'48px':'0px')};fit();addEventListener('resize',fit)})();
 const demoOn=()=>S.demo===true||/[?&]demo/.test(location.search)||(()=>{try{return window.top!==window.self}catch(e){return true}})();
 function applyDemo(){const on=demoOn();$('#phone').classList.toggle('demo',on);if(!on&&S.role==='dev'){S.role='res';save();applyRole();renderAll()}}
 
