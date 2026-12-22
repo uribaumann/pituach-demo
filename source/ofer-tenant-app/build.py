@@ -11,6 +11,12 @@ root = pathlib.Path(__file__).parent
 mime = {".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".pdf": "application/pdf"}
 files = sorted(p for p in (root / "assets").iterdir() if p.suffix in mime)
 web = "--web" in sys.argv
+# Real names only with --names, for the private claude.ai page. The web build goes to the public site and always gets job titles.
+private = root / "team.private.json"
+names = "--names" in sys.argv and private.exists()
+assert not (web and "--names" in sys.argv), "the public site never gets real names"
+team_file = private if names else root.parent / "ofer-admin" / "people.public.json"
+team = [{k: p[k] for k in ("id", "name", "title", "vacant") if k in p} for p in json.loads(team_file.read_text(encoding="utf-8"))]
 
 def data_uri(p):
     return f"data:{mime[p.suffix]};base64,{base64.b64encode(p.read_bytes()).decode()}"
@@ -26,6 +32,8 @@ def white_png(p):
 
 src = (root / "src" / "index.src.html").read_text(encoding="utf-8")
 assert "/*__ASSETS__*/" in src
+assert "/*__TEAM__*/[]" in src
+src = src.replace("/*__TEAM__*/[]", json.dumps(team, ensure_ascii=False))
 en = root / "src" / "en.json"
 src = src.replace("/*__EN__*/{}", en.read_text(encoding="utf-8") if en.exists() else "{}")
 
@@ -48,4 +56,4 @@ else:
             "A[k]=URL.createObjectURL(new Blob([u],{type:m[1]}))}catch(e){A[k]=A0[k]}}")
     out = root / "index.html"
 out.write_text(src.replace("/*__ASSETS__*/", boot), encoding="utf-8")
-print("built", out.name, out.stat().st_size // 1024, "KB")
+print("built", out.name, out.stat().st_size // 1024, "KB", "with names" if names else "titles only")
