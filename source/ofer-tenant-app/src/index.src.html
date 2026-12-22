@@ -1088,10 +1088,10 @@ const DEPTS=[['ceo','הנהלה',['ceo']],['res','מגורים',['resvp','uri','
 /* The team comes from the build: job titles on the public site, real names only in the private page (build.py --names). */
 const TEAM=/*__TEAM__*/[];
 /* The presentation QR code opens the site with #k=<key>: the key unlocks the encrypted names on this phone and shows the demo bar. */
-const VAULT=/*__VAULT__*/null;
+const VAULT=/*__VAULT__*/null, VKEY=/*__VKEY__*/null;
 (async()=>{if(!VAULT||!window.crypto||!crypto.subtle)return;const m=/[#&]k=([\w-]{22})/.exec(location.hash);let k=m&&m[1];
   if(!k)try{k=localStorage.getItem('pituach-names')}catch(e){}
-  if(!k)return;
+  k=k||VKEY;if(!k)return;
   try{const u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),d=u(VAULT);
     const key=await crypto.subtle.importKey('raw',u(k+'=='),'AES-GCM',false,['decrypt']);
     const t=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))));
@@ -1686,7 +1686,7 @@ const LEGAL_EN={
 const legalSheet=k=>openSheet(`<h3>${(LANG==='en'?LEGAL_EN:LEGAL)[k][0]}</h3>${DRAFT}<div class="legal">${(LANG==='en'?LEGAL_EN:LEGAL)[k][1]}</div><button class="btn block" id="legalBack" style="margin-top:18px">סגירה</button>`,sh=>{$('#legalBack',sh).onclick=()=>{closeSheet()}});
 /* demo bar only when asked for (claude.ai preview, ?demo, or the switch in settings) */
 (()=>{const fit=()=>{let fr=true;try{fr=window.top!==window.self}catch(e){}const st=parseFloat(getComputedStyle(document.documentElement).paddingTop)||0;document.documentElement.style.setProperty('--pill',fr&&innerWidth<900&&st>20?'48px':'0px')};fit();addEventListener('resize',fit)})();
-const demoOn=()=>S.demo===true||/[?&]demo/.test(location.search)||(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const demoOn=()=>S.demo===true||(!!VKEY&&S.demo!==false)||/[?&]demo/.test(location.search)||(()=>{try{return window.top!==window.self}catch(e){return true}})();
 function applyDemo(){const on=demoOn();$('#phone').classList.toggle('demo',on);if(!on&&S.role==='dev'){S.role='res';save();applyRole();renderAll()}}
 
 /* ---------- install as an app (PWA) ---------- */

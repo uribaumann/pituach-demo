@@ -38,7 +38,10 @@ if not names:
     team += [{"id": i, "name": t, "title": t, "group": 1} for i, t in (("con", "קבלן מבצע"), ("sup", "פיקוח מטעם היזם"))]
 # The public site carries the real names only encrypted (AES-GCM). The key is in names.key, never committed, and travels only
 # in the presentation QR code, after the # of the address, so it is not sent to the server.
-vault, key_file = "null", root / "names.key"
+# OPEN_NAMES: the page opens the names by itself, for everyone who has the address (asked for by the owner, for the presentation).
+# To close it again: set to False and delete names.key so that a new key is made.
+OPEN_NAMES = True
+vault, vkey, key_file = "null", "null", root / "names.key"
 if web and private.exists() and key_file.exists():
     import hashlib, hmac
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -47,7 +50,10 @@ if web and private.exists() and key_file.exists():
                        for p in json.loads(private.read_text(encoding="utf-8"))], ensure_ascii=False).encode()
     iv = hmac.new(key, data, hashlib.sha256).digest()[:12]
     vault = json.dumps(base64.b64encode(iv + AESGCM(key).encrypt(iv, data, None)).decode())
-assert "/*__VAULT__*/null" in src
+    if OPEN_NAMES:
+        vkey = json.dumps(key_file.read_text().strip())
+assert "/*__VAULT__*/null" in src and "/*__VKEY__*/null" in src
+src = src.replace("/*__VKEY__*/null", vkey)
 src = src.replace("/*__VAULT__*/null", vault)
 src = src.replace("/*__TEAM__*/[]", json.dumps(team, ensure_ascii=False))
 en = root / "src" / "en.json"
