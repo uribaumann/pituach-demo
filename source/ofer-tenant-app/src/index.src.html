@@ -1084,7 +1084,7 @@ function devTasks(){const out=[];RES.forEach(r=>{const o=D(r.id);
   });out.forEach(t=>t.dept=deptOf(t));return out}
 const taskCard=t=>`<div class="task"><div class="row between"><span class="kicker">${esc(t.k)}</span><button class="link" data-dv="open:${t.r.id}">${t.r.name}</button></div><div style="margin-top:6px">${esc(t.t)}</div><div class="row">${t.acts.map(a=>`<button class="btn ${a[2]?'gold':''}" data-dv="${a[1]}">${a[0]}</button>`).join('')}</div></div>`;
 let inboxF='all', newsImg=null;
-const DEPTS=[['ceo','הנהלה',['ceo']],['res','מגורים',['resvp','uri','pm'],'שיווק חיצוני',['mk1','mk2','mk3','mk4']],['eng','הנדסה',['engvp','arch','planco']],['fin','כספים',['cfo','ctrl','books']],['law','משפטית',['legal'],'משרד עורכי דין חיצוני',['lx1','lx2','lx3']]];
+const DEPTS=[['ceo','הנהלה',['ceo']],['res','מגורים',['resvp','uri','pm'],'שיווק חיצוני',['mk1','mk2','mk3','mk4']],['eng','הנדסה',['engvp','arch','planco','con','sup']],['fin','כספים',['cfo','ctrl','books']],['law','משפטית',['legal'],'משרד עורכי דין חיצוני',['lx1','lx2','lx3']]];
 /* The team comes from the build: job titles on the public site, real names only in the private page (build.py --names). */
 const TEAM=/*__TEAM__*/[];
 const TM=id=>TEAM.find(p=>p.id===id);
@@ -1118,7 +1118,7 @@ function staffCard(p,l){return `<section class="pcard"><div class="tm"><span cla
 /* Departments in one row, under them the people of the chosen one (its head first), under them what waits for the chosen person. */
 function deptView(every,tot){
   const d=DEPTS.find(x=>x[0]===S.devOpen)||DEPTS[0], [k,,ids,xt,xids]=d, ps=ids.map(TM).filter(Boolean), xp=(xids||[]).map(TM).filter(Boolean);
-  if(xp.length)ps.push({id:'x',group:1,name:xt,title:xp.filter(p=>p.name!==p.title&&!/^(עו״ד|משווק)/.test(p.name)).map(p=>p.name).join(' · ')});
+  if(xp.length){const co=TM(k+'co');ps.push({id:'x',group:1,name:co?co.name:xt,title:[...(co?[xt]:[]),...xp.filter(p=>p.name!==p.title&&!/^(עו״ד|משווק)/.test(p.name)).map(p=>p.name)].join(' · ')})}
   const who=ps.find(p=>p.id===S.devWho)||ps[0], L=p=>p.id==='x'?(k==='law'?personTasks('lx'):[]):personTasks(p.id,every,tot);
   return `<div class="drow" role="group" aria-label="מחלקות">${DEPTS.map(x=>`<button class="opt ${x===d?'on':''}" aria-pressed="${x===d}" data-dv="dept:${x[0]}">${x[1]}</button>`).join('')}</div>
   ${ps.length>1?`<div class="prow" role="group" aria-label="אנשי המחלקה">${ps.map(p=>{const n=nTasks(L(p));return `<button class="${p===who?'on':''}" aria-pressed="${p===who}" data-dv="who:${p.id}"><span class="av">${avOf(p)}${n?`<i>${n}</i>`:''}</span><span>${esc(p.group||p.name===p.title?p.name:p.name.split(' ')[0])}</span></button>`}).join('')}</div>`:''}

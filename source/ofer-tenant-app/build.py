@@ -16,7 +16,7 @@ private = root / "team.private.json"
 names = "--names" in sys.argv and private.exists()
 assert not (web and "--names" in sys.argv), "the public site never gets real names"
 team_file = private if names else root.parent / "ofer-admin" / "people.public.json"
-team = [{k: p[k] for k in ("id", "name", "title", "vacant") if k in p} for p in json.loads(team_file.read_text(encoding="utf-8"))]
+team = [{k: p[k] for k in ("id", "name", "title", "vacant", "group", "en") if k in p} for p in json.loads(team_file.read_text(encoding="utf-8"))]
 
 def data_uri(p):
     return f"data:{mime[p.suffix]};base64,{base64.b64encode(p.read_bytes()).decode()}"
@@ -33,9 +33,15 @@ def white_png(p):
 src = (root / "src" / "index.src.html").read_text(encoding="utf-8")
 assert "/*__ASSETS__*/" in src
 assert "/*__TEAM__*/[]" in src
+# Outside companies: only their role on the public site, the company names come from the private file.
+if not names:
+    team += [{"id": i, "name": t, "title": t, "group": 1} for i, t in (("con", "קבלן מבצע"), ("sup", "פיקוח מטעם היזם"))]
 src = src.replace("/*__TEAM__*/[]", json.dumps(team, ensure_ascii=False))
 en = root / "src" / "en.json"
-src = src.replace("/*__EN__*/{}", en.read_text(encoding="utf-8") if en.exists() else "{}")
+words = json.loads(en.read_text(encoding="utf-8")) if en.exists() else {}
+if words:
+    words["x"].update({p["name"]: p["en"] for p in team if p.get("en")})
+src = src.replace("/*__EN__*/{}", json.dumps(words, ensure_ascii=False))
 
 # Splash: inline white images directly in the markup (no filter, no wait for scripts).
 for key in ("bird", "wordmark", "embrace"):
